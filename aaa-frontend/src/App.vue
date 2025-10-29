@@ -1,9 +1,16 @@
 <template>
-  <router-view />
+  <div id="app">
+    <Navbar />
+    <router-view />
+  </div>
 </template>
 
-<script setup></script>
+<script setup>
+import Navbar from './components/Navbar.vue'
+</script>
 
 <style>
-@import "tailwindcss/tailwind.css";
+#app {
+  min-height: 100vh;
+}
 </style>
