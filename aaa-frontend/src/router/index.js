@@ -42,9 +42,16 @@ const routes = [
     path: '/rooms/:id',
     name: 'RoomDetail',
     component: () => import('../views/RoomView.vue') // 실제 화상연습 화면
-  }
+  },
   // ✅ [변경점 끝]
+  {
+  path: '/rooms/create',
+  name: 'RoomCreate',
+  component: () => import('../views/RoomCreateView.vue')
+}
 ]
+
+
 
 const router = createRouter({
   history: createWebHistory(),

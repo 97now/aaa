@@ -1,37 +1,65 @@
 <template>
-  <div class="max-w-6xl mx-auto px-6 py-12">
-    <h1 class="text-3xl font-bold mb-8 text-center">🎬 연기 연습 대기실</h1>
+  <div class="max-w-6xl mx-auto px-6 py-12 mt-16">
+    <div class="flex justify-between items-center mb-10">
+      <h1 class="text-3xl font-bold flex items-center space-x-2 text-dark">
+        <span>🎬</span><span>연기 연습 대기실</span>
+      </h1>
+      <router-link
+        to="/rooms/create"
+        class="bg-primary text-white px-5 py-2 rounded-lg font-semibold hover:opacity-90 transition"
+      >
+        + 방 만들기
+      </router-link>
+    </div>
 
-    <!-- 대기중인 방 목록 -->
-    <div class="space-y-4">
-      <div v-for="room in roomList" :key="room.id" class="flex justify-between items-center bg-white rounded-lg shadow p-4">
+    <!-- 방 목록 -->
+    <div v-if="rooms.length" class="space-y-6">
+      <div
+        v-for="room in rooms"
+        :key="room.id"
+        class="flex justify-between items-center bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition"
+      >
         <div>
-          <h2 class="text-xl font-semibold">{{ room.title }}</h2>
-          <p class="text-gray-600 text-sm">{{ room.current }}/{{ room.max }}명 참여 중</p>
+          <h2 class="text-xl font-semibold mb-1">
+            {{ room.title || '제목 없음' }}
+          </h2>
+          <p class="text-gray-600 text-sm">
+            상태: {{ room.status === 'WAIT' ? '대기 중' : room.status }}
+          </p>
         </div>
-        <button
-          class="bg-primary hover:bg-[#4F96B5] text-white px-4 py-2 rounded transition"
-          @click="enterRoom(room.id)"
+        <router-link
+          :to="`/rooms/${room.id}`"
+          class="bg-primary text-white px-5 py-2 rounded-lg font-semibold hover:opacity-90 transition"
         >
-      입장
-</button>
+          입장
+        </router-link>
       </div>
     </div>
+
+    <p v-else class="text-gray-500 text-center mt-20">
+      현재 대기 중인 연습방이 없습니다.
+    </p>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-const router = useRouter()
+import axios from 'axios'
+import { ref, onMounted } from 'vue'
 
-const roomList = ref([
-  { id: '1', title: '초보 배우 모여라', current: 3, max: 6 },
-  { id: '2', title: '오디션 준비방', current: 2, max: 4 },
-  { id: '3', title: '발성 연습해요', current: 1, max: 2 }
-])
+const rooms = ref([])
 
-const enterRoom = (roomId) => {
-  router.push(`/rooms/${roomId}`)
+const fetchRooms = async () => {
+  try {
+    const res = await axios.get('http://localhost:8080/api/rooms')
+    rooms.value = res.data || []
+  } catch (err) {
+    console.warn('API 연결 전 — 임시 데이터 표시')
+    rooms.value = [
+      { id: 1, title: '테스트 방 1', status: 'WAIT' },
+      { id: 2, title: '테스트 방 2', status: 'WAIT' }
+    ]
+  }
 }
+
+onMounted(fetchRooms)
 </script>
