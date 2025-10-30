@@ -32,11 +32,18 @@ const routes = [
     name: 'ScriptDetail',
     component: () => import('../views/ScriptDetailView.vue')
   },
+  // ✅ [변경점 시작]
   {
     path: '/rooms',
-    name: 'Room',
-    component: () => import('../views/RoomView.vue')
+    name: 'RoomList',
+    component: () => import('../views/RoomListView.vue') // 대기실
+  },
+  {
+    path: '/rooms/:id',
+    name: 'RoomDetail',
+    component: () => import('../views/RoomView.vue') // 실제 화상연습 화면
   }
+  // ✅ [변경점 끝]
 ]
 
 const router = createRouter({
