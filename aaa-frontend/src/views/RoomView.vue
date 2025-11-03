@@ -1,28 +1,32 @@
 <template>
-  <div class="min-h-screen bg-cream py-10 px-8 flex flex-col items-center">
-    <h1 class="text-3xl font-bold mb-8 flex items-center space-x-2 text-dark">
+  <div class="min-h-screen bg-cream flex flex-col items-center py-12 px-8">
+    <!-- 제목 -->
+    <h1 class="text-3xl font-bold mb-10 flex items-center space-x-2 text-dark">
       <span>🎭</span><span>연기 연습실</span>
     </h1>
 
-    <div class="flex w-full max-w-7xl gap-6">
+    <!-- 메인 레이아웃 -->
+    <div class="w-full max-w-7xl flex flex-col md:flex-row gap-8">
       <!-- 🎥 왼쪽: 비디오 영역 -->
-      <div class="flex-1 relative bg-gray-800 rounded-lg shadow-md overflow-hidden flex justify-center items-center">
-        <!-- 상대방(또는 주요 배우) 영상 -->
+      <div
+        class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
+      >
+        <!-- 상대방 영상 -->
         <video
           v-if="mainStream"
           ref="remoteVideo"
           autoplay
           playsinline
-          class="w-full h-[70vh] object-cover rounded-lg"
+          class="w-full h-[70vh] object-cover"
         ></video>
-        <div v-else class="text-white text-center">
-          <div class="text-5xl mb-2">👤</div>
+        <div v-else class="text-gray-200 text-center">
+          <div class="text-6xl mb-3">👤</div>
           <p class="text-lg">{{ mainParticipant.name || '상대방 대기 중' }}</p>
         </div>
 
-        <!-- 🔹 내 카메라 (우하단 작은 미리보기) -->
+        <!-- 🔹 내 카메라 미리보기 -->
         <div
-          class="absolute bottom-4 right-4 bg-gray-900 border-2 border-white rounded-lg shadow-lg overflow-hidden w-48 h-36 flex items-center justify-center"
+          class="absolute bottom-6 right-6 w-48 h-36 bg-gray-900/90 border border-white/50 rounded-lg shadow-lg overflow-hidden flex items-center justify-center"
         >
           <video
             v-if="localStream"
@@ -32,41 +36,67 @@
             playsinline
             class="w-full h-full object-cover"
           ></video>
-          <div v-else class="text-white text-sm">내 카메라</div>
+          <div v-else class="text-gray-200 text-sm">내 카메라</div>
         </div>
       </div>
 
       <!-- 📜 오른쪽: 대본 영역 -->
-      <div class="w-[30%] bg-white rounded-lg shadow-md p-6 overflow-y-auto h-[70vh]">
-        <h2 class="text-xl font-semibold mb-4 flex items-center space-x-2">
+      <div
+        class="w-full md:w-[30%] bg-white rounded-2xl shadow-lg p-6 h-[70vh] flex flex-col"
+      >
+        <h2 class="text-xl font-semibold mb-4 flex items-center space-x-2 text-dark">
           <span>📜</span>
           <span>대본</span>
         </h2>
+
         <div
           v-if="scriptText"
-          class="whitespace-pre-line leading-relaxed text-gray-800"
+          class="flex-1 bg-gray-50 rounded-lg p-4 overflow-y-auto shadow-inner whitespace-pre-line leading-relaxed text-gray-800"
         >
           {{ scriptText }}
         </div>
-        <div v-else class="text-gray-400 italic text-center mt-24">
+        <div
+          v-else
+          class="flex-1 flex items-center justify-center text-gray-400 italic"
+        >
           등록된 대본이 없습니다.
         </div>
       </div>
     </div>
 
     <!-- 버튼 영역 -->
-    <div class="flex justify-center gap-4 mt-8">
+    <div class="flex justify-center gap-6 mt-10 flex-wrap">
       <button
-        @click="startCamera"
-        class="bg-primary text-white px-6 py-2 rounded-lg font-semibold hover:opacity-90 transition"
+        @click="startPractice"
+        class="bg-green-500 text-white px-8 py-3 rounded-lg font-semibold hover:brightness-110 transition-all shadow-md"
       >
-        카메라 켜기
+        🎬 연습 시작
+      </button>
+
+      <!-- 🔹 카메라 토글 버튼 -->
+      <button
+        @click="toggleCamera"
+        :class="[
+          'px-8 py-3 rounded-lg font-semibold shadow-md transition-all',
+          cameraOn
+            ? 'bg-red-500 text-white hover:brightness-110'
+            : 'bg-primary text-white hover:brightness-110'
+        ]"
+      >
+        {{ cameraOn ? '📴 카메라 끄기' : '🎥 카메라 켜기' }}
+      </button>
+
+      <button
+        @click="finishPractice"
+        class="bg-yellow-400 text-dark px-8 py-3 rounded-lg font-semibold hover:brightness-110 transition-all shadow-md"
+      >
+        🏁 연습 종료
       </button>
       <button
-        @click="finishRoom"
-        class="bg-gray-300 text-dark px-6 py-2 rounded-lg hover:bg-gray-400 transition"
+        @click="exitRoom"
+        class="bg-gray-300 text-dark px-8 py-3 rounded-lg font-semibold hover:bg-gray-400 transition-all"
       >
-        연습 종료
+        🚪 방 나가기
       </button>
     </div>
   </div>
@@ -80,20 +110,21 @@ import axios from 'axios'
 const route = useRoute()
 const router = useRouter()
 
+// 상태 관리
 const scriptText = ref('')
 const localStream = ref(null)
 const mainStream = ref(null)
 const mainParticipant = ref({ name: '상대방' })
-
 const localVideo = ref(null)
 const remoteVideo = ref(null)
+const cameraOn = ref(false) // 카메라 상태 플래그
 
+// 🎬 방 정보 및 대본 로드
 onMounted(async () => {
   try {
     const res = await axios.get(`http://localhost:8080/api/rooms/${route.params.id}`)
     scriptText.value = res.data.script_content
   } catch {
-    // 테스트용 임시 데이터
     scriptText.value = `[지준]
 정말 괜찮은 거 맞아? 얼굴이 안 좋아 보여.
 
@@ -105,18 +136,59 @@ onMounted(async () => {
   }
 })
 
-const startCamera = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-    localStream.value = stream
-    if (localVideo.value) localVideo.value.srcObject = stream
-  } catch (e) {
-    alert('카메라 권한을 허용해주세요.')
+// 🎥 카메라 토글
+const toggleCamera = async () => {
+  if (!cameraOn.value) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      localStream.value = stream
+      setTimeout(() => {
+        if (localVideo.value) localVideo.value.srcObject = stream
+      }, 200)
+      cameraOn.value = true
+    } catch {
+      alert('카메라 권한을 허용해주세요.')
+    }
+  } else {
+    if (localStream.value) {
+      localStream.value.getTracks().forEach((track) => track.stop())
+      localStream.value = null
+    }
+    if (localVideo.value) localVideo.value.srcObject = null
+    cameraOn.value = false
   }
 }
 
-const finishRoom = () => {
-  alert('연습이 종료되었습니다.')
-  router.push('/rooms')
+// 🎬 연습 시작
+const startPractice = async () => {
+  try {
+    await axios.put(`http://localhost:8080/api/rooms/${route.params.id}`, {
+      status: 'ONGOING',
+    })
+    alert('연습이 시작되었습니다!')
+  } catch {
+    alert('백엔드 연결 전 - 가상 연습 시작')
+  }
+}
+
+// 🏁 연습 종료
+const finishPractice = async () => {
+  try {
+    await axios.put(`http://localhost:8080/api/rooms/${route.params.id}`, {
+      status: 'FINISHED',
+    })
+    alert('연습이 종료되었습니다.')
+  } catch {
+    alert('백엔드 연결 전 - 가상 연습 종료')
+  }
+}
+
+// 🚪 방 나가기
+const exitRoom = () => {
+  if (confirm('정말 방을 나가시겠습니까?')) {
+    router.push('/rooms')
+  }
 }
 </script>
+
+
