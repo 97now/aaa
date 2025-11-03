@@ -1,0 +1,37 @@
+package com.aaa.entity;
+
+import jakarta.persistence.*;
+import java.util.UUID;
+
+@Entity
+@Table(name = "room")
+public class Room {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String roomUuid = UUID.randomUUID().toString();
+
+    @ManyToOne
+    @JoinColumn(name = "script_id")
+    private Script script;
+
+    @ManyToOne
+    @JoinColumn(name = "host_id")
+    private User host;
+
+    @Column(nullable = false)
+    private String status = "waiting"; // waiting / active / closed
+
+    // Getter / Setter
+    public Long getId() { return id; }
+    public String getRoomUuid() { return roomUuid; }
+    public Script getScript() { return script; }
+    public void setScript(Script script) { this.script = script; }
+    public User getHost() { return host; }
+    public void setHost(User host) { this.host = host; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+}
