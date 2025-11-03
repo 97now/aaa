@@ -16,6 +16,13 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'mysql:mysql-connector-java:8.0.33'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.json:json:20240303'
+
+    // ✅ Apache HttpClient5 (TLS 포함 최신 버전)
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
+    implementation 'org.apache.httpcomponents.core5:httpcore5:5.3.1'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
