@@ -14,6 +14,13 @@ public class Script {
     @Column(nullable = false)
     private String title;
 
+    @Enumerated(EnumType.STRING) // DB에 Enum 이름을 문자열로 저장 (e.g., "COMEDY")
+    @Column(name = "genre", length = 50)
+    private Genre genre;
+
+    @Column(columnDefinition = "TEXT")
+    private String summary;
+
     @Column(columnDefinition = "TEXT")
     private String content;
 
@@ -22,10 +29,6 @@ public class Script {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
-
-    @ManyToOne
-    @JoinColumn(name = "genre_id", nullable = false)
-    private Genre genre;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -37,6 +40,12 @@ public class Script {
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
+    public Genre getGenre() { return genre; }
+    public void setGenre(Genre genre) { this.genre = genre; }
+
+    public String getSummary() { return summary; }
+    public void setSummary(String summary) { this.summary = summary; }
+
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
 
@@ -44,9 +53,6 @@ public class Script {
     public void setLikeCount(int likeCount) { this.likeCount = likeCount; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
-
-    public Genre getGenre() { return genre; }
-    public void setGenre(Genre genre) { this.genre = genre; }
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
