@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.6'
-    id 'io.spring.dependency-management' version '1.1.6'
+    id 'org.springframework.boot' version '3.3.1' // Spring Boot 플러그인 버전 통일 및 최신 안정화 버전으로 수정
+    id 'io.spring.dependency-management' version '1.1.5' // Spring Boot 3.3.1과 호환되는 버전
 }
 
 group = 'com.aaa'
@@ -17,11 +17,14 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'mysql:mysql-connector-java:8.0.33'
     implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.json:json:20240303'
 
-    // ✅ Apache HttpClient5 (TLS 포함 최신 버전)
+    // Lombok 의존성 추가
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+
+    // ✅ Apache HttpClient5: Host 헤더 변경을 위해 사용. httpcore5는 자동으로 포함됩니다.
     implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
-    implementation 'org.apache.httpcomponents.core5:httpcore5:5.3.1'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }

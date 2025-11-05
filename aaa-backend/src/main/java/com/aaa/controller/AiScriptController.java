@@ -1,6 +1,7 @@
 package com.aaa.controller;
 
 import com.aaa.entity.Script;
+import com.aaa.dto.AiScriptRequest;
 import com.aaa.service.AiScriptService;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,13 +18,13 @@ public class AiScriptController {
 
     // AI 대본 생성
     @PostMapping("/generate")
-    public Script generateScript(
-            @RequestParam Long userId,
-            @RequestParam Long genreId,
-            @RequestParam String emotion,
-            @RequestParam int characters,
-            @RequestParam String length
-    ) {
-        return aiScriptService.generateAiScript(userId, genreId, emotion, characters, length);
+    public Script generateScript(@RequestBody AiScriptRequest request) {
+        return aiScriptService.generateAiScript(
+                request.userId(),
+                request.genre(),
+                request.situation(),
+                request.emotion(),
+                request.length()
+        );
     }
 }
