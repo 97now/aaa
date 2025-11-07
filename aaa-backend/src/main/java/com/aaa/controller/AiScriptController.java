@@ -27,4 +27,8 @@ public class AiScriptController {
                 request.length()
         );
     }
+    @GetMapping("/test-gms")
+    public String testGmsConnection() {
+        return aiScriptService.testGmsApiConnection();
+    }
 }

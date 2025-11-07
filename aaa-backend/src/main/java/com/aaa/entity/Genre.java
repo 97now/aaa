@@ -1,21 +1,28 @@
 package com.aaa.entity;
 
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Entity
 @Getter
-public enum Genre {
-    // 고정된 장르 목록을 정의합니다.
-    COMEDY("코미디", "Comedy"),
-    ROMANCE("로맨스", "Romance"),
-    DRAMA("드라마", "Drama"),
-    THRILLER("스릴러", "Thriller"),
-    NOIR("누아르", "Noir"),
-    ACTION("액션", "Action");
+@Setter
+@NoArgsConstructor
+@Table(name = "genre")
+public class Genre {
 
-    private final String nameKo;
-    private final String nameEn;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    Genre(String nameKo, String nameEn) {
+    @Column(nullable = false)
+    private String nameKo;
+
+    @Column(nullable = false)
+    private String nameEn;
+
+    public Genre(String nameKo, String nameEn) {
         this.nameKo = nameKo;
         this.nameEn = nameEn;
     }

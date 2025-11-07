@@ -14,9 +14,10 @@ public class Script {
     @Column(nullable = false)
     private String title;
 
-    @Enumerated(EnumType.STRING) // DB에 Enum 이름을 문자열로 저장 (e.g., "COMEDY")
-    @Column(name = "genre", length = 50)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "genre_id")
     private Genre genre;
+
 
     @Column(columnDefinition = "TEXT")
     private String summary;
