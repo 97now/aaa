@@ -1,8 +1,7 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center py-12">
+  <div class="min-h-screen bg-cream flex items-center justify-center py-12 px-6">
     <div class="card max-w-md w-full">
-      <h2 class="text-2xl font-bold mb-6 text-center">로그인</h2>
-      <p class="text-gray-600 text-center mb-6">로그인 시 정보는 localStorage에 저장됩니다.</p>
+      <h2 class="text-2xl font-bold mb-8 text-center text-dark">로그인</h2>
       
       <form @submit.prevent="handleLogin" class="space-y-4">
         <div>

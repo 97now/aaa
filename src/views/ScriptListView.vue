@@ -25,7 +25,7 @@
         <p class="text-gray-600 text-sm mb-6 line-clamp-2">{{ script.summary }}</p>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1 text-red-600 text-sm">
-            <span>❤️</span>
+            <Heart :size="16" :fill="'currentColor'" />
             <span>{{ script.likes }}</span>
           </div>
           <button @click="openDetailModal(script)" class="btn-primary text-sm">
@@ -84,7 +84,7 @@
           
           <h2 class="text-2xl font-bold text-red-900 mb-2">{{ selectedScript.title }}</h2>
           <p class="text-sm text-gray-400 mb-4 flex items-center gap-3">
-            <span class="flex items-center gap-1 text-red-600">❤️ {{ selectedScript.likes }}</span>
+            <span class="flex items-center gap-1 text-red-600"><Heart :size="16" :fill="'currentColor'" /> {{ selectedScript.likes }}</span>
             <span v-if="selectedScript.genres?.length" class="text-gray-400">• {{ selectedScript.genres.join(', ') }}</span>
           </p>
           
@@ -110,6 +110,7 @@
 
 <script setup>
 import { ref } from 'vue'
+import { Heart } from 'lucide-vue-next'
 
 const activeTab = ref('latest')
 const showCreateModal = ref(false)

@@ -34,6 +34,16 @@ const routes = [
   },
   {
     path: '/rooms',
+    name: 'RoomList',
+    component: () => import('../views/RoomListView.vue')
+  },
+  {
+    path: '/rooms/create',
+    name: 'RoomCreate',
+    component: () => import('../views/RoomCreateView.vue')
+  },
+  {
+    path: '/rooms/:id',
     name: 'Room',
     component: () => import('../views/RoomView.vue')
   }
