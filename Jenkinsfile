@@ -14,6 +14,22 @@ pipeline {
       }
     }
 
+    stage('Build Frontend') {
+      steps {
+        echo '🧱 Building frontend...'
+        dir('aaa-frontend') {
+          sh '''
+            npm install
+            npm run build
+
+            echo "📂 Deploying frontend to /var/www/app..."
+            sudo rm -rf /var/www/app/*
+            sudo cp -r dist/* /var/www/app/
+          '''
+        }
+      }
+    }
+
     stage('Build & Deploy with Docker Compose') {
       steps {
         echo '🚀 Building and Deploying containers...'
