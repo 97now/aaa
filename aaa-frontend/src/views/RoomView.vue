@@ -1,8 +1,10 @@
+RoomView.vue
 <template>
   <div class="min-h-screen bg-cream flex flex-col items-center py-12 px-8">
     <!-- 제목 -->
-    <h1 class="text-3xl font-bold mb-10 flex items-center space-x-2 text-dark">
-      <span>🎭</span><span>연기 연습실</span>
+    <h1 class="text-3xl font-bold mb-10 flex items-center gap-3 text-dark">
+      <Drama :size="32" />
+      <span>연기 연습실</span>
     </h1>
 
     <!-- 메인 레이아웃 -->
@@ -44,8 +46,8 @@
       <div
         class="w-full md:w-[30%] bg-white rounded-2xl shadow-lg p-6 h-[70vh] flex flex-col"
       >
-        <h2 class="text-xl font-semibold mb-4 flex items-center space-x-2 text-dark">
-          <span>📜</span>
+        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-dark">
+          <ScrollText :size="20" />
           <span>대본</span>
         </h2>
 
@@ -65,38 +67,41 @@
     </div>
 
     <!-- 버튼 영역 -->
-    <div class="flex justify-center gap-6 mt-10 flex-wrap">
+    <div class="flex justify-center gap-4 mt-10 flex-wrap">
       <button
         @click="startPractice"
-        class="bg-green-500 text-white px-8 py-3 rounded-lg font-semibold hover:brightness-110 transition-all shadow-md"
+        class="btn-primary flex items-center gap-2"
       >
-        🎬 연습 시작
+        <Play :size="20" />
+        연습 시작
       </button>
 
-      <!-- 🔹 카메라 토글 버튼 -->
       <button
         @click="toggleCamera"
         :class="[
-          'px-8 py-3 rounded-lg font-semibold shadow-md transition-all',
+          'px-8 py-3 rounded-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2',
           cameraOn
-            ? 'bg-red-500 text-white hover:brightness-110'
-            : 'bg-primary text-white hover:brightness-110'
+            ? 'bg-gray-600 text-white hover:bg-gray-700'
+            : 'btn-outline'
         ]"
       >
-        {{ cameraOn ? '📴 카메라 끄기' : '🎥 카메라 켜기' }}
+        <component :is="cameraOn ? VideoOff : Video" :size="20" />
+        {{ cameraOn ? '카메라 끄기' : '카메라 켜기' }}
       </button>
 
       <button
         @click="finishPractice"
-        class="bg-yellow-400 text-dark px-8 py-3 rounded-lg font-semibold hover:brightness-110 transition-all shadow-md"
+        class="border-2 border-amber-500 text-amber-500 px-8 py-3 rounded-lg font-semibold hover:bg-amber-500 hover:text-white transition-all duration-300 flex items-center gap-2"
       >
-        🏁 연습 종료
+        <Flag :size="20" />
+        연습 종료
       </button>
       <button
         @click="exitRoom"
-        class="bg-gray-300 text-dark px-8 py-3 rounded-lg font-semibold hover:bg-gray-400 transition-all"
+        class="border-2 border-gray-400 text-gray-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-400 hover:text-white transition-all duration-300 flex items-center gap-2"
       >
-        🚪 방 나가기
+        <DoorOpen :size="20" />
+        방 나가기
       </button>
     </div>
   </div>
@@ -105,6 +110,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Drama, ScrollText, Play, Video, VideoOff, Flag, DoorOpen } from 'lucide-vue-next'
 import axios from 'axios'
 
 const route = useRoute()
@@ -190,5 +196,3 @@ const exitRoom = () => {
   }
 }
 </script>
-
-

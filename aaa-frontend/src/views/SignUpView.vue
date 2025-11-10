@@ -1,8 +1,7 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center py-12">
+  <div class="min-h-screen bg-cream flex items-center justify-center py-12 px-6">
     <div class="card max-w-md w-full">
-      <h2 class="text-2xl font-bold mb-6 text-center">회원가입</h2>
-      <p class="text-gray-600 text-center mb-6">아래 정보를 입력하여 회원가입을 완료하세요.</p>
+      <h2 class="text-2xl font-bold mb-8 text-center text-dark">회원가입</h2>
       
       <form @submit.prevent="handleSignUp" class="space-y-4">
         <div>
@@ -38,9 +37,7 @@
           />
         </div>
         
-        <p class="text-sm text-gray-500">비밀번호는 안전하게 암호화되어 저장됩니다.</p>
-        
-        <button type="submit" class="w-full btn-primary">
+        <button type="submit" class="w-full btn-primary mt-2">
           회원가입
         </button>
       </form>

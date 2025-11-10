@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-cream flex justify-center items-center py-20 px-6">
+  <div class="min-h-screen bg-cream flex justify-center items-center py-12 px-6">
     <div
       class="w-full max-w-lg bg-white p-10 rounded-2xl shadow-lg border border-gray-100 transition-all hover:shadow-xl"
     >
@@ -12,12 +12,13 @@
       </button>
 
       <!-- 제목 -->
-      <h1 class="text-2xl font-bold mb-10 text-center text-dark">
-        🎬 연기 연습 방 만들기
+      <h1 class="text-2xl font-bold mb-10 text-center text-dark flex items-center justify-center gap-3">
+        <Clapperboard :size="28" />
+        연기 연습 방 만들기
       </h1>
 
       <!-- 폼 -->
-      <form @submit.prevent="createRoom" class="space-y-8">
+      <form @submit.prevent="createRoom" class="space-y-6">
         <!-- 방 이름 -->
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-700">방 이름</label>
@@ -56,23 +57,21 @@
         <!-- 버튼 -->
         <button
           type="submit"
-          class="w-full bg-primary hover:brightness-110 text-white py-3 rounded-lg font-semibold transition-all shadow-md"
+          class="w-full btn-primary flex items-center justify-center gap-2"
         >
+          <Plus :size="20" />
           방 생성
         </button>
-
-        <p class="text-center text-sm text-gray-500 mt-4">
-          생성 후 자동으로 연습방으로 이동합니다.
-        </p>
       </form>
     </div>
   </div>
 </template>
 
 <script setup>
-import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { Clapperboard, Plus } from 'lucide-vue-next'
+import axios from 'axios'
 
 const router = useRouter()
 const roomName = ref('')
@@ -87,9 +86,11 @@ const createRoom = async () => {
       status: status.value,
     })
     const roomId = res.data.id
+    alert('방이 생성되었습니다!')
     router.push(`/rooms/${roomId}`)
   } catch (err) {
     console.warn('백엔드 연결 전 — 임시 성공 처리')
+    alert('방이 생성되었습니다!')
     router.push('/rooms')
   }
 }

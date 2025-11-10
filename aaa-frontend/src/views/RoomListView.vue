@@ -1,16 +1,18 @@
 <template>
-  <div class="max-w-6xl mx-auto px-6 py-16">
+  <div class="min-h-screen bg-cream">
+    <div class="max-w-6xl mx-auto px-6 py-16">
     <!-- 상단 헤더 -->
     <div class="flex justify-between items-center mb-12">
-      <h1 class="text-3xl font-bold flex items-center space-x-2 text-dark">
-        <span>🎬</span>
+      <h1 class="text-3xl font-bold flex items-center gap-3 text-dark">
+        <Video :size="32" />
         <span>연기 연습 대기실</span>
       </h1>
       <router-link
         to="/rooms/create"
-        class="bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition transform hover:-translate-y-0.5 shadow-md hover:shadow-lg"
+        class="btn-primary flex items-center gap-2"
       >
-        + 방 만들기
+        <Plus :size="20" />
+        방 만들기
       </router-link>
     </div>
 
@@ -36,8 +38,9 @@
         <div class="mt-6 flex justify-end">
           <router-link
             :to="`/rooms/${room.id}`"
-            class="bg-primary text-white px-5 py-2 rounded-lg font-semibold hover:bg-opacity-90 transition shadow hover:shadow-md"
+            class="bg-red-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-800 transition shadow-md flex items-center gap-2"
           >
+            <LogIn :size="18" />
             입장
           </router-link>
         </div>
@@ -48,12 +51,14 @@
     <p v-else class="text-gray-500 text-center mt-20 text-lg">
       현재 대기 중인 연습방이 없습니다.
     </p>
+    </div>
   </div>
 </template>
 
 <script setup>
-import axios from 'axios'
 import { ref, onMounted } from 'vue'
+import { Video, Plus, LogIn } from 'lucide-vue-next'
+import axios from 'axios'
 
 const rooms = ref([])
 
