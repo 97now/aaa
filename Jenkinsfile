@@ -2,11 +2,10 @@ pipeline {
   agent any
 
   environment {
-    DEPLOY_PATH = '/home/ubuntu/S13P31A403'   // EC2에 프로젝트 내려받은 경로
+    DEPLOY_PATH = "${WORKSPACE}"   // ✅ Jenkins 워크스페이스 내부 사용
   }
 
   stages {
-
     stage('Checkout') {
       steps {
         echo '📦 Pulling latest code from GitLab...'
