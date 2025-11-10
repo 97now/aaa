@@ -3,6 +3,7 @@ pipeline {
 
   environment {
     DEPLOY_PATH = "${WORKSPACE}"   // ✅ Jenkins 워크스페이스 내부 사용
+    OPENAI_API_KEY = credentials('openai_api_key')
   }
 
   stages {
