@@ -13,6 +13,8 @@ dist-ssr
 target/
 build/
 *.local
+
+# 민감한 정보를 담고 있는 환경 변수 파일
 .env
 
 # Editor directories and files
