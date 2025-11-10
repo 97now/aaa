@@ -12,7 +12,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/ai_acting_studio?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
-      OPENAI_API_KEY: ${OPENAI_API_KEY} # .env 파일에서 키를 읽어옵니다.
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     restart: always
 
@@ -20,7 +20,7 @@ services:
     build: ./aaa-frontend
     container_name: aaa-frontend
     ports:
-      - "5173:5173"
+      - "5173:80"   # ✅ 프론트는 컨테이너 내부 80포트를 외부 5173으로 매핑
     restart: always
 
   db:
