@@ -26,10 +26,9 @@ public class AiScriptService {
     @Value("${openai.api.key}")
     private String OPENAI_API_KEY;
 
-    // ✅ GMS Chat Completions 엔드포인트 사용
-    private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/responses";
-    private static final String GMS_MODEL = "gpt-4o"; // ✅ GMS가 지원하는 최신 모델
-
+    // ✅ GMS Chat Completions 엔드포인트 (responses → chat/completions 로 수정)
+    private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
+    private static final String GMS_MODEL = "gpt-4o-mini";
 
     public AiScriptService(ScriptRepository scriptRepository, UserRepository userRepository,
                            RestTemplateBuilder restTemplateBuilder, ObjectMapper objectMapper) {
@@ -47,31 +46,28 @@ public class AiScriptService {
             System.out.println("✅ GMS API Key loaded successfully (first 8 chars): "
                     + OPENAI_API_KEY.substring(0, Math.min(8, OPENAI_API_KEY.length())) + "****");
         } else {
-            System.err.println("❌ GMS API Key is missing! Check IntelliJ Run Config or application.yml");
+            System.err.println("❌ GMS API Key is missing! Check Jenkins or application.yml");
         }
     }
 
-    // ✅ GMS 연결 테스트
+    // ✅ GMS 연결 테스트 (chat/completions 버전)
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY); // 예: S13P32A403-... 키
+        headers.set("Authorization", OPENAI_API_KEY);  // ✅ Bearer 제거
 
         Map<String, Object> requestBody = Map.of(
-                "model", "gpt-4o-mini",
-                "input", "한국어로 '테스트 성공'이라고만 짧게 대답해줘."
+                "model", GMS_MODEL,
+                "messages", List.of(
+                        Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
+                )
         );
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
         try {
-            System.out.println("📤 [API-ONLY-TEST] GMS Responses 엔드포인트 테스트 시작...");
-            ResponseEntity<String> response = restTemplate.postForEntity(
-                    "https://gms.ssafy.io/gmsapi/api.openai.com/v1/responses",
-                    entity,
-                    String.class
-            );
-
+            System.out.println("📤 [API-ONLY-TEST] GMS Chat Completions 엔드포인트 테스트 시작...");
+            ResponseEntity<String> response = restTemplate.postForEntity(GMS_API_URL, entity, String.class);
             System.out.println("✅ [GMS] 응답 수신 완료:");
             System.out.println(response.getBody());
             return response.getBody();
@@ -83,13 +79,10 @@ public class AiScriptService {
         }
     }
 
-
-
     /**
-     * AI 대본 생성용 메서드
+     * AI 대본 생성 메서드
      */
     public Script generateAiScript(Long userId, Genre genre, String situation, String emotion, int length) {
-
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
 
@@ -102,28 +95,30 @@ public class AiScriptService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("Host", "api.openai.com");
+        headers.set("Authorization", OPENAI_API_KEY);
 
-        // ✅ ChatGPT 규격 messages 배열
-        Map<String, String> message = new HashMap<>();
-        message.put("role", "user");
-        message.put("content", prompt);
+        Map<String, Object> message = Map.of("role", "user", "content", prompt);
+        Map<String, Object> requestBody = Map.of("model", GMS_MODEL, "messages", List.of(message));
 
-        GmsApiRequest requestBody = new GmsApiRequest(GMS_MODEL, List.of(message));
-        HttpEntity<GmsApiRequest> entity = new HttpEntity<>(requestBody, headers);
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
         try {
             System.out.println("📤 [SCRIPT] GMS 대본 생성 요청 시작...");
-            GmsApiResponse response = restTemplate.postForObject(GMS_API_URL, entity, GmsApiResponse.class);
+            ResponseEntity<Map> response = restTemplate.postForEntity(GMS_API_URL, entity, Map.class);
             System.out.println("✅ [SCRIPT] GMS 응답 수신 완료: " + response);
 
-            if (response == null || response.choices() == null || response.choices().length == 0)
+            // 응답 구조 파싱
+            Map body = response.getBody();
+            List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
+            if (choices == null || choices.isEmpty())
                 throw new RuntimeException("AI 응답이 비어 있습니다.");
 
-            String content = response.choices()[0].message().content();
-            if (content.isBlank()) content = "AI 응답을 불러오지 못했습니다.";
+            Map<String, Object> messageData = (Map<String, Object>) choices.get(0).get("message");
+            String content = (String) messageData.get("content");
+            if (content == null || content.isBlank())
+                content = "AI 응답을 불러오지 못했습니다.";
 
+            // DB 저장
             Script script = new Script();
             script.setUser(user);
             script.setGenre(genre);
@@ -146,10 +141,4 @@ public class AiScriptService {
             throw new RuntimeException("AI 대본 생성 실패: " + e.getMessage());
         }
     }
-
-    // --- DTO ---
-    private record GmsApiRequest(String model, List<Map<String, String>> messages) {}
-    private record GmsApiResponse(Choice[] choices) {}
-    private record Choice(Message message) {}
-    private record Message(String role, String content) {}
 }
