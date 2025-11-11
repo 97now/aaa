@@ -55,7 +55,6 @@ public class AiScriptService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);  // ✅ Bearer 형식
-        headers.set("Host", "api.openai.com");
         headers.set("Accept", "application/json"); // ✅ 반드시 필요
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
