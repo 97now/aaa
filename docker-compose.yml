@@ -39,13 +39,13 @@ services:
     image: nginx:latest
     container_name: aaa-nginx
     ports:
-      - "80:80"
+      - "8088:80"      # ✅ 여기! 80 → 8088 로 변경
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
       - frontend
       - backend
     restart: always
-
+    
 volumes:
   db_data:

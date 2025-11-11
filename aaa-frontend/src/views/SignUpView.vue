@@ -1,8 +1,7 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center py-12">
+  <div class="min-h-screen bg-cream flex items-center justify-center py-12 px-6">
     <div class="card max-w-md w-full">
-      <h2 class="text-2xl font-bold mb-6 text-center">회원가입</h2>
-      <p class="text-gray-600 text-center mb-6">아래 정보를 입력하여 회원가입을 완료하세요.</p>
+      <h2 class="text-2xl font-bold mb-8 text-center text-dark">회원가입</h2>
       
       <form @submit.prevent="handleSignUp" class="space-y-4">
         <div>
@@ -38,9 +37,7 @@
           />
         </div>
         
-        <p class="text-sm text-gray-500">비밀번호는 안전하게 암호화되어 저장됩니다.</p>
-        
-        <button type="submit" class="w-full btn-primary">
+        <button type="submit" class="w-full btn-primary mt-2">
           회원가입
         </button>
       </form>
@@ -57,9 +54,29 @@ const email = ref('')
 const nickname = ref('')
 const password = ref('')
 
-const handleSignUp = () => {
-  console.log('회원가입:', { email: email.value, nickname: nickname.value })
-  alert('회원가입 성공! (실제 API 연동 필요)')
+const handleSignUp = async () => {
+  // 임시: 백엔드 서버 준비 중이므로 localStorage에 저장
+  localStorage.setItem('user', JSON.stringify({ 
+    email: email.value, 
+    nickname: nickname.value, 
+    id: Date.now() 
+  }))
+  alert('회원가입 성공! (백엔드 연결 전 임시 처리)')
   router.push('/login')
+  
+  /* 백엔드 연결 후 사용
+  try {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
+    })
+    if (!res.ok) throw new Error(`서버 오류 (${res.status})`)
+    alert('회원가입 성공!')
+    router.push('/login')
+  } catch (err) {
+    alert('회원가입 실패: ' + err.message)
+  }
+  */
 }
 </script>

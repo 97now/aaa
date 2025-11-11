@@ -32,26 +32,22 @@ const routes = [
     name: 'ScriptDetail',
     component: () => import('../views/ScriptDetailView.vue')
   },
-  // ✅ [변경점 시작]
   {
     path: '/rooms',
     name: 'RoomList',
-    component: () => import('../views/RoomListView.vue') // 대기실
+    component: () => import('../views/RoomListView.vue')
+  },
+  {
+    path: '/rooms/create',
+    name: 'RoomCreate',
+    component: () => import('../views/RoomCreateView.vue')
   },
   {
     path: '/rooms/:id',
-    name: 'RoomDetail',
-    component: () => import('../views/RoomView.vue') // 실제 화상연습 화면
-  },
-  // ✅ [변경점 끝]
-  {
-  path: '/rooms/create',
-  name: 'RoomCreate',
-  component: () => import('../views/RoomCreateView.vue')
-}
+    name: 'Room',
+    component: () => import('../views/RoomView.vue')
+  }
 ]
-
-
 
 const router = createRouter({
   history: createWebHistory(),

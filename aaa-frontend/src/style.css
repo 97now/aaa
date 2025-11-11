@@ -1,4 +1,6 @@
-/* 1. DnfTemperedBlade 폰트 추가 */
+/* 1. 폰트 설정 */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap');
+
 @font-face {
     font-family: 'DnfTemperedBlade';
     src: url('//cdn.df.nexon.com/img/common/font/DNFForgedBlade-Light.otf') format('opentype');
@@ -27,22 +29,100 @@
 
 /* 3. 커스텀 스타일 */
 @layer base {
+  :root {
+    --primary: 350 70% 45%;
+    --primary-hover: 350 70% 40%;
+    --accent: 45 95% 60%;
+    --accent-hover: 45 95% 55%;
+    --medieval-red: 350 70% 45%;
+    --medieval-gold: 45 95% 60%;
+    --medieval-dark: 25 30% 15%;
+  }
+  
   body {
-    @apply bg-cream text-dark;
-    font-family: 'DnfTemperedBlade', sans-serif;
+    @apply bg-gray-50 text-gray-900;
+    font-family: 'Inter', 'DnfTemperedBlade', sans-serif;
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    height: 100vh;
+  }
+  
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+  
+  html,
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  h1, h2, h3 {
+    font-family: 'Playfair Display', 'DnfTemperedBlade', serif;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-cyan-600 transition;
+    @apply bg-red-700 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-800 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
   }
   
   .btn-outline {
-    @apply border-2 border-primary text-primary px-6 py-3 rounded-lg font-semibold hover:bg-primary hover:text-white transition;
+    @apply border-2 border-amber-500 text-amber-500 px-8 py-3 rounded-lg font-semibold hover:bg-amber-500 hover:text-white transition-all duration-300;
   }
   
   .card {
-    @apply bg-card-bg rounded-xl shadow-md p-6 hover:shadow-xl transition;
+    @apply bg-white rounded-xl shadow-md p-6 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1;
+  }
+  
+  .hero-gradient {
+    background: linear-gradient(135deg, rgba(139, 69, 19, 0.3) 0%, rgba(218, 165, 32, 0.2) 100%);
+  }
+  
+  .hero-fullscreen {
+    height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.8s ease-out;
+  }
+  
+  .text-medieval-gold {
+    color: #DAA520;
+  }
+  
+  .text-medieval-red {
+    color: #B22222;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }

@@ -1,68 +1,133 @@
 <template>
   <div class="min-h-screen">
-    <!-- Hero Section -->
-    <section class="text-center py-20 px-6">
-      <h1 class="text-5xl font-bold mb-4">AI가 대본을 써주고, 당신은 연기합니다.</h1>
-      <p class="text-xl text-gray-600 mb-8">배우 지망생을 위한 AI 기반 연기 연습 플랫폼.</p>
+    <!-- Hero Section - Fullscreen -->
+    <section class="hero-fullscreen text-center flex items-center justify-center px-6 animate-fade-in relative" style="overflow: hidden;" @click="toggleCurtain">
+      <!-- Curtains -->
+      <div class="curtain-left" :class="{ 'curtain-open': curtainOpen }"></div>
+      <div class="curtain-right" :class="{ 'curtain-open': curtainOpen }"></div>
       
-      <div class="flex justify-center space-x-4">
-        <router-link to="/scripts/create" class="btn-primary">대본 생성하기</router-link>
-        <router-link to="/rooms" class="btn-outline">연습 시작</router-link>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="card text-center">
-        <div class="text-4xl mb-4">✍️</div>
-        <h3 class="text-xl font-bold mb-2">AI 대본 생성</h3>
-        <p class="text-gray-600">AI 기술을 활용하여 다양한 장르와 상황의 대본을 즉시 생성해보세요.</p>
-      </div>
-
-      <div class="card text-center">
-        <div class="text-4xl mb-4">📋</div>
-        <h3 class="text-xl font-bold mb-2">대본 리스트</h3>
-        <p class="text-gray-600">생성된 대본을 친구나 동료와 공유하고 함께 연습할 수 있습니다.</p>
-      </div>
-
-      <div class="card text-center">
-        <div class="text-4xl mb-4">🎥</div>
-        <h3 class="text-xl font-bold mb-2">1:1 화상 연기</h3>
-        <p class="text-gray-600">실시간 화상 통화를 통해 건넌 코치와 1:1로 연기 피드백을 받아보세요.</p>
-      </div>
-    </section>
-
-    <!-- Popular Scripts -->
-    <section class="max-w-7xl mx-auto px-6 py-12">
-      <h2 class="text-3xl font-bold mb-8">인기 영화 포스터</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="card">
-          <div class="bg-gray-300 h-64 rounded-lg mb-4 flex items-center justify-center">
-            <span class="text-4xl">🎬</span>
+      <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover" style="filter: blur(4px); transform: scale(1.1);">
+        <source src="/___202511041435.mp4" type="video/mp4">
+      </video>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/30 to-red-900/20"></div>
+      <div class="max-w-4xl mx-auto z-10 relative">
+        <h1 class="font-bold mb-12 flex flex-col items-center justify-center gap-4" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)) drop-shadow(0 1px 3px rgba(0,0,0,0.3));">
+          <span v-for="(line, index) in typedText.split('\n')" :key="index" :class="index === 0 ? 'text-4xl md:text-5xl text-white' : 'text-7xl md:text-9xl bg-gradient-to-r from-red-600 via-amber-500 to-amber-300 bg-clip-text text-transparent'" style="line-height: 1.2; display: block;">{{ line }}</span>
+        </h1>
+        
+        <transition name="fade-up">
+          <div v-if="typingComplete">
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+              <router-link to="/scripts" class="btn-primary flex items-center justify-center gap-2">
+                <ScrollText :size="20" />
+                대본 둘러보기
+              </router-link>
+              <router-link to="/rooms" class="btn-outline flex items-center justify-center gap-2">
+                <Video :size="20" />
+                연습실 입장
+              </router-link>
+            </div>
           </div>
-          <h3 class="font-bold text-lg">기생충</h3>
-          <p class="text-gray-600 text-sm">2019</p>
-        </div>
-
-        <div class="card">
-          <div class="bg-gray-300 h-64 rounded-lg mb-4 flex items-center justify-center">
-            <span class="text-4xl">🎭</span>
-          </div>
-          <h3 class="font-bold text-lg">부산행</h3>
-          <p class="text-gray-600 text-sm">2016</p>
-        </div>
-
-        <div class="card">
-          <div class="bg-gray-300 h-64 rounded-lg mb-4 flex items-center justify-center">
-            <span class="text-4xl">🎪</span>
-          </div>
-          <h3 class="font-bold text-lg">올드보이</h3>
-          <p class="text-gray-600 text-sm">2003</p>
-        </div>
+        </transition>
       </div>
+      
     </section>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
+import { ScrollText, Video } from 'lucide-vue-next'
+
+const typedText = ref('')
+const typingComplete = ref(false)
+const curtainOpen = ref(false)
+const fullText = 'AI 작가와 완성하는\n당신의 무대'
+let currentIndex = 0
+
+const toggleCurtain = () => {
+  curtainOpen.value = !curtainOpen.value
+  if (curtainOpen.value && !typedText.value) {
+    startTyping()
+  }
+}
+
+const startTyping = () => {
+  const typeWriter = () => {
+    if (currentIndex < fullText.length) {
+      typedText.value += fullText.charAt(currentIndex)
+      currentIndex++
+      setTimeout(typeWriter, 80)
+    } else {
+      setTimeout(() => {
+        typingComplete.value = true
+      }, 300)
+    }
+  }
+  setTimeout(typeWriter, 500)
+}
+
+onMounted(() => {
+  // 초기 로드 시 아무것도 하지 않음
+})
 </script>
+
+<style scoped>
+.fade-up-enter-active {
+  transition: all 0.6s ease-out;
+}
+
+.fade-up-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.fade-up-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.curtain-left,
+.curtain-right {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #8B0000 0px,
+    #A52A2A 10px,
+    #8B0000 20px,
+    #6B0000 30px,
+    #8B0000 40px
+  );
+  z-index: 1000;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1), clip-path 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+  cursor: pointer;
+}
+
+.curtain-left {
+  left: 0;
+  transform: translateX(0) scaleX(1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.8), inset -20px 0 40px rgba(0, 0, 0, 0.3);
+}
+
+.curtain-left.curtain-open {
+  transform: translateX(-100%) scaleX(0.3);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%);
+}
+
+.curtain-right {
+  right: 0;
+  transform: translateX(0) scaleX(1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.8), inset 20px 0 40px rgba(0, 0, 0, 0.3);
+}
+
+.curtain-right.curtain-open {
+  transform: translateX(100%) scaleX(0.3);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 5% 100%);
+}
+</style>
