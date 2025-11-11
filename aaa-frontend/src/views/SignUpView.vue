@@ -61,11 +61,13 @@ const handleSignUp = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
     })
-    if (!res.ok) throw new Error('API 연결 실패')
+    if (!res.ok) {
+      throw new Error(`백엔드 서버 오류 (${res.status})`)
+    }
     alert('회원가입 성공!')
     router.push('/login')
   } catch (err) {
-    alert('회원가입 실패: ' + err.message)
+    alert('회원가입 실패: 백엔드 서버가 실행되지 않았습니다.\n관리자에게 문의하세요.')
   }
 }
 </script>
