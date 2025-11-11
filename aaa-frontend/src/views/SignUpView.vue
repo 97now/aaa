@@ -56,15 +56,16 @@ const password = ref('')
 
 const handleSignUp = async () => {
   try {
-    await fetch('http://localhost:8080/api/users/register', {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
     })
+    if (!res.ok) throw new Error('API 연결 실패')
     alert('회원가입 성공!')
     router.push('/login')
-  } catch {
-    alert('회원가입 실패')
+  } catch (err) {
+    alert('회원가입 실패: ' + err.message)
   }
 }
 </script>

@@ -48,18 +48,19 @@ const password = ref('')
 
 const handleLogin = async () => {
   try {
-    const res = await fetch('http://localhost:8080/api/users/login', {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, password: password.value })
     })
+    if (!res.ok) throw new Error('API 연결 실패')
     const user = await res.json()
     localStorage.setItem('user', JSON.stringify(user))
     alert('로그인 성공!')
     router.push('/')
     window.location.reload()
-  } catch {
-    alert('로그인 실패')
+  } catch (err) {
+    alert('로그인 실패: ' + err.message)
   }
 }
 </script>
