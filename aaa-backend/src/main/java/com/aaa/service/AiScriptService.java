@@ -53,7 +53,7 @@ public class AiScriptService {
     // ✅ GMS 연결 테스트
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.parseMediaType("application/json; charset=UTF-8"));
         headers.setBearerAuth(OPENAI_API_KEY);
         headers.set("Accept", "application/json");
 
@@ -97,7 +97,7 @@ public class AiScriptService {
         );
 
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.parseMediaType("application/json; charset=UTF-8"));
         headers.setBearerAuth(OPENAI_API_KEY);
         headers.set("Accept", "application/json");
 
