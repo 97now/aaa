@@ -26,7 +26,7 @@ public class AiScriptService {
     @Value("${openai.api.key}")
     private String OPENAI_API_KEY;
 
-    // ✅ GMS Chat Completions 엔드포인트 (SSAFY 공식)
+    // ✅ SSAFY GMS 공식 Chat Completions 엔드포인트
     private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
     private static final String GMS_MODEL = "gpt-4o-mini";
 
@@ -50,13 +50,13 @@ public class AiScriptService {
         }
     }
 
-    // ✅ GMS 연결 테스트 (정식 구조)
+    // ✅ GMS 연결 테스트 (정상 구조)
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("Host", "api.openai.com"); // 중요 (GMS 프록시용)
-        headers.set("Accept", "application/json");
+        headers.setBearerAuth(OPENAI_API_KEY);  // ✅ Bearer 형식
+        headers.set("Host", "api.openai.com");
+        headers.set("Accept", "application/json"); // ✅ 반드시 필요
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
@@ -96,8 +96,9 @@ public class AiScriptService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("Host", "api.openai.com"); // ✅ 반드시 필요
+        headers.setBearerAuth(OPENAI_API_KEY);  // ✅ Bearer 필수
+        headers.set("Host", "api.openai.com");
+        headers.set("Accept", "application/json"); // ✅ 필수
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
