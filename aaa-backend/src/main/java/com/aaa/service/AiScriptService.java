@@ -5,15 +5,18 @@ import com.aaa.entity.Script;
 import com.aaa.entity.User;
 import com.aaa.repository.ScriptRepository;
 import com.aaa.repository.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.*;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+
 import java.util.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class AiScriptService {
@@ -36,8 +39,10 @@ public class AiScriptService {
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
 
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        this.restTemplate = restTemplateBuilder.requestFactory(() -> requestFactory).build();
+        // ✅ Cloudflare 호환용 HttpClient 기반 설정
+        HttpClient httpClient = HttpClients.custom().build();
+        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        this.restTemplate = new RestTemplate(factory);
     }
 
     @PostConstruct
@@ -55,30 +60,21 @@ public class AiScriptService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);
+        headers.set("User-Agent", "Mozilla/5.0 (compatible; SSAFY-GMS-Client/1.0)");
 
         // ✅ GMS 공식 가이드 준수: developer + user 2단 구성
         Map<String, Object> requestBody = new LinkedHashMap<>();
-        requestBody.put("model", "gpt-4o-mini");
+        requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of(
-                        "role", "developer",
-                        "content", "You are a helpful assistant."
-                ),
-                Map.of(
-                        "role", "user",
-                        "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘."
-                )
+                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
         ));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
         try {
             System.out.println("📤 [API-TEST] SSAFY GMS Chat Completions 호출 시작...");
-            ResponseEntity<String> response = restTemplate.postForEntity(
-                    "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions",
-                    entity,
-                    String.class
-            );
+            ResponseEntity<String> response = restTemplate.postForEntity(GMS_API_URL, entity, String.class);
             System.out.println("✅ [GMS 응답]");
             System.out.println(response.getBody());
             return response.getBody();
@@ -104,22 +100,14 @@ public class AiScriptService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("Accept", "application/json");
+        headers.set("User-Agent", "Mozilla/5.0 (compatible; SSAFY-GMS-Client/1.0)");
 
-        // ✅ content를 문자열로 수정
         Map<String, Object> requestBody = new LinkedHashMap<>();
-        requestBody.put("model", "gpt-4o-mini");
+        requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of(
-                        "role", "developer",
-                        "content", "You are a helpful assistant."
-                ),
-                Map.of(
-                        "role", "user",
-                        "content", prompt
-                )
+                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "user", "content", prompt)
         ));
-
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
