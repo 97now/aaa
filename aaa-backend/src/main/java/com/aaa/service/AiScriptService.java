@@ -61,7 +61,7 @@ public class AiScriptService {
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "system", "content", "You are a helpful assistant."),
                 Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
         ));
 
@@ -102,7 +102,7 @@ public class AiScriptService {
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "system", "content", "You are a helpful assistant."),
                 Map.of("role", "user", "content", prompt)
         ));
 
