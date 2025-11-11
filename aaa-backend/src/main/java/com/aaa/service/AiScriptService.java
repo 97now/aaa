@@ -55,7 +55,8 @@ public class AiScriptService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("Host", "api.openai.com"); // ✅ 중요 (GMS 프록시용)
+        headers.set("Host", "api.openai.com"); // 중요 (GMS 프록시용)
+        headers.set("Accept", "application/json");
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
