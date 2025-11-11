@@ -79,19 +79,22 @@ const scriptText = ref('')
 const status = ref('WAIT')
 
 const createRoom = async () => {
+  console.log('=== 방 생성 시도 ===')
+  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  
   try {
-    const res = await axios.post('http://localhost:8080/api/rooms', {
+    const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/rooms`, {
       title: roomName.value,
       script_content: scriptText.value,
       status: status.value,
     })
+    console.log('Response:', res.data)
     const roomId = res.data.id
     alert('방이 생성되었습니다!')
     router.push(`/rooms/${roomId}`)
   } catch (err) {
-    console.warn('백엔드 연결 전 — 임시 성공 처리')
-    alert('방이 생성되었습니다!')
-    router.push('/rooms')
+    console.error('Room create error:', err)
+    alert('방 생성 실패: ' + (err.response?.data?.message || err.message))
   }
 }
 

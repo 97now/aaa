@@ -55,27 +55,43 @@ const nickname = ref('')
 const password = ref('')
 
 const handleSignUp = async () => {
-  localStorage.setItem('user', JSON.stringify({ 
-    email: email.value, 
-    nickname: nickname.value, 
-    id: Date.now() 
-  }))
-  alert(`회원가입 성공! ${nickname.value}님, 환영합니다.`)
-  router.push('/login')
+  console.log('=== 회원가입 시도 ===')
+  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  console.log('Data:', { email: email.value, nickname: nickname.value })
   
-  /* 백엔드 연결 후 사용
   try {
     const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
     })
-    if (!res.ok) throw new Error(`서버 오류 (${res.status})`)
-    alert('회원가입 성공!')
+    
+    console.log('Response status:', res.status)
+    console.log('Response headers:', Object.fromEntries(res.headers.entries()))
+    
+    if (!res.ok) {
+      const errorText = await res.text()
+      console.error('Error response:', errorText)
+      throw new Error(`서버 오류 (${res.status})`)
+    }
+    
+    const data = await res.json()
+    console.log('Success response:', data)
+    
+    localStorage.setItem('user', JSON.stringify(data))
+    alert(`회원가입 성공! ${nickname.value}님, 환영합니다.`)
     router.push('/login')
   } catch (err) {
-    alert('회원가입 실패: ' + err.message)
+    console.error('Signup error:', err)
+    console.log('백엔드 연결 실패 - localStorage로 대체')
+    
+    localStorage.setItem('user', JSON.stringify({ 
+      email: email.value, 
+      nickname: nickname.value, 
+      id: Date.now() 
+    }))
+    alert(`회원가입 성공! ${nickname.value}님, 환영합니다. (로컬 저장)`)
+    router.push('/login')
   }
-  */
 }
 </script>

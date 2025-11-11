@@ -127,10 +127,16 @@ const cameraOn = ref(false) // 카메라 상태 플래그
 
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
+  console.log('=== 방 상세 조회 ===')
+  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  console.log('Room ID:', route.params.id)
+  
   try {
-    const res = await axios.get(`http://localhost:8080/api/rooms/${route.params.id}`)
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`)
+    console.log('Room response:', res.data)
     scriptText.value = res.data.script_content
-  } catch {
+  } catch (err) {
+    console.error('Fetch room error:', err)
     scriptText.value = `[지준]
 정말 괜찮은 거 맞아? 얼굴이 안 좋아 보여.
 
@@ -167,25 +173,31 @@ const toggleCamera = async () => {
 
 // 🎬 연습 시작
 const startPractice = async () => {
+  console.log('=== 연습 시작 ===')
   try {
-    await axios.put(`http://localhost:8080/api/rooms/${route.params.id}`, {
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`, {
       status: 'ONGOING',
     })
+    console.log('연습 시작 성공')
     alert('연습이 시작되었습니다!')
-  } catch {
-    alert('백엔드 연결 전 - 가상 연습 시작')
+  } catch (err) {
+    console.error('Start practice error:', err)
+    alert('연습 시작 실패')
   }
 }
 
 // 🏁 연습 종료
 const finishPractice = async () => {
+  console.log('=== 연습 종료 ===')
   try {
-    await axios.put(`http://localhost:8080/api/rooms/${route.params.id}`, {
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`, {
       status: 'FINISHED',
     })
+    console.log('연습 종료 성공')
     alert('연습이 종료되었습니다.')
-  } catch {
-    alert('백엔드 연결 전 - 가상 연습 종료')
+  } catch (err) {
+    console.error('Finish practice error:', err)
+    alert('연습 종료 실패')
   }
 }
 

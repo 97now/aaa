@@ -46,35 +46,49 @@ const router = useRouter()
 const email = ref('')
 const password = ref('')
 
-const handleLogin = () => {
-  const savedUser = localStorage.getItem('user')
-  if (savedUser) {
-    const user = JSON.parse(savedUser)
-    if (user.email === email.value) {
-      alert(`환영합니다, ${user.nickname}님!`)
-      router.push('/')
-      window.location.reload()
-      return
-    }
-  }
-  alert('로그인 실패: 회원가입을 먼저 해주세요.')
+const handleLogin = async () => {
+  console.log('=== 로그인 시도 ===')
+  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  console.log('Email:', email.value)
   
-  /* 백엔드 연결 후 사용
   try {
     const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, password: password.value })
     })
-    if (!res.ok) throw new Error('API 연결 실패')
+    
+    console.log('Response status:', res.status)
+    console.log('Response headers:', Object.fromEntries(res.headers.entries()))
+    
+    if (!res.ok) {
+      const errorText = await res.text()
+      console.error('Error response:', errorText)
+      throw new Error(`서버 오류 (${res.status})`)
+    }
+    
     const user = await res.json()
+    console.log('Success response:', user)
+    
     localStorage.setItem('user', JSON.stringify(user))
-    alert('로그인 성공!')
+    alert(`환영합니다, ${user.nickname}님!`)
     router.push('/')
     window.location.reload()
   } catch (err) {
-    alert('로그인 실패: ' + err.message)
+    console.error('Login error:', err)
+    console.log('백엔드 연결 실패 - localStorage 확인')
+    
+    const savedUser = localStorage.getItem('user')
+    if (savedUser) {
+      const user = JSON.parse(savedUser)
+      if (user.email === email.value) {
+        alert(`환영합니다, ${user.nickname}님! (로컬 로그인)`)
+        router.push('/')
+        window.location.reload()
+        return
+      }
+    }
+    alert('로그인 실패: 회원가입을 먼저 해주세요.')
   }
-  */
 }
 </script>

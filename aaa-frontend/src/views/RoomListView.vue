@@ -63,17 +63,16 @@ import axios from 'axios'
 const rooms = ref([])
 
 const fetchRooms = async () => {
+  console.log('=== 방 목록 조회 ===')
+  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  
   try {
-    const res = await axios.get('http://localhost:8080/api/rooms')
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/rooms`)
+    console.log('Rooms response:', res.data)
     rooms.value = res.data || []
   } catch (err) {
-    console.warn('API 연결 전 — 임시 데이터 표시')
-    rooms.value = [
-      { id: 1, title: '테스트 방 1', status: 'WAIT' },
-      { id: 2, title: '테스트 방 2', status: 'WAIT' },
-      { id: 3, title: '감정 연기 연습', status: 'WAIT' },
-      { id: 4, title: '오디션 준비방', status: 'WAIT' }
-    ]
+    console.error('Fetch rooms error:', err)
+    rooms.value = []
   }
 }
 
