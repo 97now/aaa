@@ -26,7 +26,7 @@ public class AiScriptService {
     @Value("${openai.api.key}")
     private String OPENAI_API_KEY;
 
-    // ✅ SSAFY GMS 공식 Chat Completions 엔드포인트
+    // ✅ SSAFY GMS Chat Completions 엔드포인트
     private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
     private static final String GMS_MODEL = "gpt-4o-mini";
 
@@ -50,18 +50,23 @@ public class AiScriptService {
         }
     }
 
-    // ✅ GMS 연결 테스트 (정상 구조)
+    // ✅ GMS 연결 테스트
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);  // ✅ Bearer 형식
-        headers.set("Accept", "application/json"); // ✅ 반드시 필요
+        headers.setBearerAuth(OPENAI_API_KEY);
+        headers.set("Accept", "application/json");
 
+        // ✅ content를 객체 배열 형태로 감싸야 GMS 인식됨
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of("role", "system", "content", "You are a helpful assistant."),
-                Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
+                Map.of(
+                        "role", "user",
+                        "content", List.of(
+                                Map.of("type", "text", "text", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
+                        )
+                )
         ));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
@@ -79,9 +84,7 @@ public class AiScriptService {
         }
     }
 
-    /**
-     * AI 대본 생성 메서드
-     */
+    // ✅ AI 대본 생성
     public Script generateAiScript(Long userId, Genre genre, String situation, String emotion, int length) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
@@ -95,15 +98,18 @@ public class AiScriptService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);  // ✅ Bearer 필수
-        headers.set("Host", "api.openai.com");
-        headers.set("Accept", "application/json"); // ✅ 필수
+        headers.setBearerAuth(OPENAI_API_KEY);
+        headers.set("Accept", "application/json");
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
-                Map.of("role", "system", "content", "You are a helpful assistant."),
-                Map.of("role", "user", "content", prompt)
+                Map.of(
+                        "role", "user",
+                        "content", List.of(
+                                Map.of("type", "text", "text", prompt)
+                        )
+                )
         ));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
