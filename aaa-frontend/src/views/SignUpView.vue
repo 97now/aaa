@@ -55,19 +55,28 @@ const nickname = ref('')
 const password = ref('')
 
 const handleSignUp = async () => {
+  // 임시: 백엔드 서버 준비 중이므로 localStorage에 저장
+  localStorage.setItem('user', JSON.stringify({ 
+    email: email.value, 
+    nickname: nickname.value, 
+    id: Date.now() 
+  }))
+  alert('회원가입 성공! (백엔드 연결 전 임시 처리)')
+  router.push('/login')
+  
+  /* 백엔드 연결 후 사용
   try {
     const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
     })
-    if (!res.ok) {
-      throw new Error(`백엔드 서버 오류 (${res.status})`)
-    }
+    if (!res.ok) throw new Error(`서버 오류 (${res.status})`)
     alert('회원가입 성공!')
     router.push('/login')
   } catch (err) {
-    alert('회원가입 실패: 백엔드 서버가 실행되지 않았습니다.\n관리자에게 문의하세요.')
+    alert('회원가입 실패: ' + err.message)
   }
+  */
 }
 </script>

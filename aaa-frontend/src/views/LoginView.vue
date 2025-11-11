@@ -46,7 +46,21 @@ const router = useRouter()
 const email = ref('')
 const password = ref('')
 
-const handleLogin = async () => {
+const handleLogin = () => {
+  // 임시: localStorage에서 사용자 확인
+  const savedUser = localStorage.getItem('user')
+  if (savedUser) {
+    const user = JSON.parse(savedUser)
+    if (user.email === email.value) {
+      alert('로그인 성공!')
+      router.push('/')
+      window.location.reload()
+      return
+    }
+  }
+  alert('로그인 실패: 등록되지 않은 사용자입니다.')
+  
+  /* 백엔드 연결 후 사용
   try {
     const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/login`, {
       method: 'POST',
@@ -62,5 +76,6 @@ const handleLogin = async () => {
   } catch (err) {
     alert('로그인 실패: ' + err.message)
   }
+  */
 }
 </script>
