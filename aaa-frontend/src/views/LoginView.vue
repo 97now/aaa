@@ -47,18 +47,17 @@ const email = ref('')
 const password = ref('')
 
 const handleLogin = () => {
-  // 임시: localStorage에서 사용자 확인
   const savedUser = localStorage.getItem('user')
   if (savedUser) {
     const user = JSON.parse(savedUser)
     if (user.email === email.value) {
-      alert('로그인 성공!')
+      alert(`환영합니다, ${user.nickname}님!`)
       router.push('/')
       window.location.reload()
       return
     }
   }
-  alert('로그인 실패: 등록되지 않은 사용자입니다.')
+  alert('로그인 실패: 회원가입을 먼저 해주세요.')
   
   /* 백엔드 연결 후 사용
   try {

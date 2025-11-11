@@ -55,13 +55,12 @@ const nickname = ref('')
 const password = ref('')
 
 const handleSignUp = async () => {
-  // 임시: 백엔드 서버 준비 중이므로 localStorage에 저장
   localStorage.setItem('user', JSON.stringify({ 
     email: email.value, 
     nickname: nickname.value, 
     id: Date.now() 
   }))
-  alert('회원가입 성공! (백엔드 연결 전 임시 처리)')
+  alert(`회원가입 성공! ${nickname.value}님, 환영합니다.`)
   router.push('/login')
   
   /* 백엔드 연결 후 사용

@@ -41,8 +41,11 @@ onMounted(() => {
 })
 
 const logout = () => {
-  localStorage.removeItem('user')
-  isLoggedIn.value = false
-  router.push('/login')
+  if (confirm('로그아웃 하시겠습니까?')) {
+    localStorage.removeItem('user')
+    isLoggedIn.value = false
+    alert('로그아웃 되었습니다.')
+    router.push('/')
+  }
 }
 </script>
