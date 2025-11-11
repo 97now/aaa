@@ -60,7 +60,7 @@ const handleSignUp = async () => {
   console.log('Data:', { email: email.value, nickname: nickname.value })
   
   try {
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/register`, {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/users/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })

@@ -52,7 +52,7 @@ const handleLogin = async () => {
   console.log('Email:', email.value)
   
   try {
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/login`, {
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/users/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, password: password.value })
@@ -72,8 +72,7 @@ const handleLogin = async () => {
     
     localStorage.setItem('user', JSON.stringify(user))
     alert(`환영합니다, ${user.nickname}님!`)
-    router.push('/')
-    window.location.reload()
+    window.location.href = '/'
   } catch (err) {
     console.error('Login error:', err)
     console.log('백엔드 연결 실패 - localStorage 확인')
@@ -82,9 +81,8 @@ const handleLogin = async () => {
     if (savedUser) {
       const user = JSON.parse(savedUser)
       if (user.email === email.value) {
-        alert(`환영합니다, ${user.nickname}님! (로컬 로그인)`)
-        router.push('/')
-        window.location.reload()
+        alert(`환영합니다, ${user.nickname}님!`)
+        window.location.href = '/'
         return
       }
     }
