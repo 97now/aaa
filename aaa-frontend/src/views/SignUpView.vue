@@ -54,9 +54,17 @@ const email = ref('')
 const nickname = ref('')
 const password = ref('')
 
-const handleSignUp = () => {
-  console.log('회원가입:', { email: email.value, nickname: nickname.value })
-  alert('회원가입 성공! (실제 API 연동 필요)')
-  router.push('/login')
+const handleSignUp = async () => {
+  try {
+    await fetch('http://localhost:8080/api/users/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, nickname: nickname.value, password: password.value })
+    })
+    alert('회원가입 성공!')
+    router.push('/login')
+  } catch {
+    alert('회원가입 실패')
+  }
 }
 </script>

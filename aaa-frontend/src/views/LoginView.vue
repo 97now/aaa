@@ -46,11 +46,20 @@ const router = useRouter()
 const email = ref('')
 const password = ref('')
 
-const handleLogin = () => {
-  const user = { email: email.value, nickname: '테스트유저', id: 1 }
-  localStorage.setItem('user', JSON.stringify(user))
-  alert('로그인 성공!')
-  router.push('/')
-  window.location.reload() // Navbar 업데이트용
+const handleLogin = async () => {
+  try {
+    const res = await fetch('http://localhost:8080/api/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, password: password.value })
+    })
+    const user = await res.json()
+    localStorage.setItem('user', JSON.stringify(user))
+    alert('로그인 성공!')
+    router.push('/')
+    window.location.reload()
+  } catch {
+    alert('로그인 실패')
+  }
 }
 </script>
