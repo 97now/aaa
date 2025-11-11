@@ -19,39 +19,22 @@
 
       <!-- 폼 -->
       <form @submit.prevent="createRoom" class="space-y-6">
-        <!-- 방 이름 -->
+        <!-- 대본 선택 -->
         <div>
-          <label class="block text-sm font-medium mb-2 text-gray-700">방 이름</label>
-          <input
-            v-model="roomName"
-            type="text"
-            placeholder="방 이름을 입력하세요"
-            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary transition"
-            required
-          />
-        </div>
-
-        <!-- 대본 입력 -->
-        <div>
-          <label class="block text-sm font-medium mb-2 text-gray-700">대본 입력</label>
-          <textarea
-            v-model="scriptText"
-            placeholder="연기할 대본을 입력하세요"
-            class="w-full border border-gray-300 rounded-lg px-4 py-3 h-48 focus:ring-2 focus:ring-primary focus:border-primary transition"
-            required
-          ></textarea>
-        </div>
-
-        <!-- 공개 여부 -->
-        <div>
-          <label class="block text-sm font-medium mb-2 text-gray-700">공개 여부</label>
+          <label class="block text-sm font-medium mb-2 text-gray-700">대본 선택</label>
           <select
-            v-model="status"
+            v-model="selectedScriptId"
             class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary transition"
+            required
           >
-            <option value="WAIT">대기 중 (공개)</option>
-            <option value="PRIVATE">비공개</option>
+            <option value="" disabled>대본을 선택하세요</option>
+            <option v-for="script in scripts" :key="script.id" :value="script.id">
+              {{ script.title }}
+            </option>
           </select>
+          <p class="text-xs text-gray-500 mt-2">
+            대본이 없다면 <router-link to="/scripts/create" class="text-primary hover:underline">대본 생성</router-link>을 먼저 해주세요.
+          </p>
         </div>
 
         <!-- 버튼 -->
@@ -68,33 +51,45 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Clapperboard, Plus } from 'lucide-vue-next'
 import axios from 'axios'
 
 const router = useRouter()
-const roomName = ref('')
-const scriptText = ref('')
-const status = ref('WAIT')
+const selectedScriptId = ref('')
+const scripts = ref([])
+
+onMounted(async () => {
+  try {
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/scripts`)
+    scripts.value = res.data || []
+  } catch (err) {
+    console.error('Failed to load scripts:', err)
+    scripts.value = [
+      { id: 1, title: '테스트 대본 1' },
+      { id: 2, title: '테스트 대본 2' }
+    ]
+  }
+})
 
 const createRoom = async () => {
-  console.log('=== 방 생성 시도 ===')
-  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
+  const user = JSON.parse(localStorage.getItem('user') || '{"id":1}')
+  const hostId = user.id || 1
+  
+  console.log('=== 방 생성 ===')
+  console.log('scriptId:', selectedScriptId.value, 'hostId:', hostId)
   
   try {
-    const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/rooms`, {
-      title: roomName.value,
-      script_content: scriptText.value,
-      status: status.value,
-    })
-    console.log('Response:', res.data)
-    const roomId = res.data.id
+    const res = await axios.post(
+      `${import.meta.env.VITE_API_BASE_URL}/rooms?scriptId=${selectedScriptId.value}&hostId=${hostId}`
+    )
+    console.log('Success:', res.data)
     alert('방이 생성되었습니다!')
-    router.push(`/rooms/${roomId}`)
+    router.push(`/rooms/${res.data.id}`)
   } catch (err) {
-    console.error('Room create error:', err)
-    alert('방 생성 실패: ' + (err.response?.data?.message || err.message))
+    console.error('Error:', err.response?.data)
+    alert('방 생성 실패: ' + (err.response?.data?.message || '로그인이 필요합니다.'))
   }
 }
 
