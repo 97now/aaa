@@ -26,7 +26,7 @@ public class AiScriptService {
     @Value("${openai.api.key}")
     private String OPENAI_API_KEY;
 
-    // ✅ 최신 SSAFY GMS 엔드포인트 (11월 이후 규격)
+    // ✅ GMS Chat Completions 엔드포인트 (SSAFY 공식)
     private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
     private static final String GMS_MODEL = "gpt-4o-mini";
 
@@ -50,19 +50,19 @@ public class AiScriptService {
         }
     }
 
-    // ✅ GMS 연결 테스트 (Bearer 포함)
+    // ✅ GMS 연결 테스트 (정식 구조)
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY); // ✅ 최신 GMS 요구사항
+        headers.setBearerAuth(OPENAI_API_KEY);
+        headers.set("Host", "api.openai.com"); // ✅ 중요 (GMS 프록시용)
 
-        Map<String, Object> requestBody = Map.of(
-                "model", GMS_MODEL,
-                "messages", List.of(
-                        Map.of("role", "developer", "content", "You are a helpful assistant."),
-                        Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
-                )
-        );
+        Map<String, Object> requestBody = new LinkedHashMap<>();
+        requestBody.put("model", GMS_MODEL);
+        requestBody.put("messages", List.of(
+                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
+        ));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
@@ -72,7 +72,6 @@ public class AiScriptService {
             System.out.println("✅ [GMS] 응답 수신 완료:");
             System.out.println(response.getBody());
             return response.getBody();
-
         } catch (Exception e) {
             System.err.println("❌ [GMS ERROR] API 테스트 실패:");
             e.printStackTrace();
@@ -96,10 +95,15 @@ public class AiScriptService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY); // ✅ Bearer prefix 필수
+        headers.setBearerAuth(OPENAI_API_KEY);
+        headers.set("Host", "api.openai.com"); // ✅ 반드시 필요
 
-        Map<String, Object> message = Map.of("role", "user", "content", prompt);
-        Map<String, Object> requestBody = Map.of("model", GMS_MODEL, "messages", List.of(message));
+        Map<String, Object> requestBody = new LinkedHashMap<>();
+        requestBody.put("model", GMS_MODEL);
+        requestBody.put("messages", List.of(
+                Map.of("role", "developer", "content", "You are a helpful assistant."),
+                Map.of("role", "user", "content", prompt)
+        ));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
@@ -108,7 +112,6 @@ public class AiScriptService {
             ResponseEntity<Map> response = restTemplate.postForEntity(GMS_API_URL, entity, Map.class);
             System.out.println("✅ [SCRIPT] GMS 응답 수신 완료: " + response);
 
-            // 응답 구조 파싱
             Map body = response.getBody();
             List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
             if (choices == null || choices.isEmpty())
@@ -119,7 +122,6 @@ public class AiScriptService {
             if (content == null || content.isBlank())
                 content = "AI 응답을 불러오지 못했습니다.";
 
-            // DB 저장
             Script script = new Script();
             script.setUser(user);
             script.setGenre(genre);
