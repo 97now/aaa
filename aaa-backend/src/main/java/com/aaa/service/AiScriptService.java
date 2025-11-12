@@ -25,25 +25,17 @@ public class AiScriptService {
     private final RestTemplate restTemplate;
     private final ScriptRepository scriptRepository;
     private final UserRepository userRepository;
-    private final ObjectMapper objectMapper;
 
-    @Value("${openai.api.key}")
-    private String OPENAI_API_KEY;
+    // ✅ Python GMS Proxy 서버 주소 (필요 시 IP 수정)
+    private static final String PYTHON_PROXY_URL = "http://127.0.0.1:8000/generate";
 
-    // ✅ SSAFY GMS Chat Completions 엔드포인트
-    private static final String GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions";
-    private static final String GMS_MODEL = "gpt-4o-mini";
-
-    public AiScriptService(ScriptRepository scriptRepository, UserRepository userRepository,
-                           ObjectMapper objectMapper) {
+    public AiScriptService(ScriptRepository scriptRepository, UserRepository userRepository) {
         this.scriptRepository = scriptRepository;
         this.userRepository = userRepository;
-        this.objectMapper = objectMapper;
 
-        // ✅ Cloudflare 및 TLS1.3 완전 호환 HttpClient 설정
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectTimeout(Timeout.ofSeconds(10))
-                .setResponseTimeout(Timeout.ofSeconds(20))
+                .setResponseTimeout(Timeout.ofSeconds(30))
                 .build();
 
         HttpClient httpClient = HttpClients.custom()
@@ -55,48 +47,44 @@ public class AiScriptService {
     }
 
     @PostConstruct
-    public void checkKey() {
-        if (OPENAI_API_KEY != null && !OPENAI_API_KEY.isEmpty()) {
-            System.out.println("✅ GMS API Key loaded successfully (first 8 chars): "
-                    + OPENAI_API_KEY.substring(0, Math.min(8, OPENAI_API_KEY.length())) + "****");
-        } else {
-            System.err.println("❌ GMS API Key is missing! Check Jenkins or application.yml");
-        }
+    public void init() {
+        System.out.println("✅ AiScriptService initialized — using Python Proxy: " + PYTHON_PROXY_URL);
     }
 
-    // ✅ SSAFY GMS 연결 테스트
+    // ✅ Python 프록시 테스트용 엔드포인트
     public String testGmsApiConnection() {
+        String testPrompt = "한국어로 '테스트 성공'이라고만 말해줘.";
+        return sendPromptToPython(testPrompt);
+    }
+
+    // ✅ Python 서버로 프롬프트 전송
+    private String sendPromptToPython(String prompt) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("User-Agent", "python-requests/2.31.0");
-        headers.set("Accept", "application/json");
-        headers.set("Connection", "keep-alive");
 
-        Map<String, Object> requestBody = new LinkedHashMap<>();
-        requestBody.put("model", GMS_MODEL);
-        requestBody.put("messages", List.of(
-                Map.of("role", "developer", "content", "You are a helpful assistant."),
-                Map.of("role", "user", "content", "한국어로 '테스트 성공'이라고만 짧게 대답해줘.")
-        ));
-
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+        Map<String, String> body = Map.of("prompt", prompt);
+        HttpEntity<Map<String, String>> entity = new HttpEntity<>(body, headers);
 
         try {
-            System.out.println("📤 [GMS TEST] SSAFY GMS Chat Completions 요청 중...");
-            ResponseEntity<String> response = restTemplate.postForEntity(GMS_API_URL, entity, String.class);
-            System.out.println("✅ [GMS 응답 수신]");
-            System.out.println("Status: " + response.getStatusCode());
-            System.out.println("Body: " + response.getBody());
-            return response.getBody();
+            ResponseEntity<Map> response = restTemplate.postForEntity(PYTHON_PROXY_URL, entity, Map.class);
+            Map<String, Object> responseBody = response.getBody();
+
+            if (responseBody == null)
+                throw new RuntimeException("Python Proxy 응답이 비어 있습니다.");
+
+            if (responseBody.containsKey("error"))
+                throw new RuntimeException("Python Proxy 오류: " + responseBody.get("error"));
+
+            return (String) responseBody.get("result");
+
         } catch (Exception e) {
-            System.err.println("❌ [GMS ERROR] API 호출 실패:");
+            System.err.println("❌ [Python Proxy ERROR] 요청 실패:");
             e.printStackTrace();
-            return "GMS API 테스트 실패: " + e.getMessage();
+            return "Python Proxy 요청 실패: " + e.getMessage();
         }
     }
 
-    // ✅ AI 대본 생성
+    // ✅ 실제 AI 대본 생성
     public Script generateAiScript(Long userId, Genre genre, String situation, String emotion, int length) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
@@ -108,56 +96,25 @@ public class AiScriptService {
                 genre.getNameKo(), situation, emotion, length
         );
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("User-Agent", "python-requests/2.31.0");
-        headers.set("Accept", "application/json");
+        String content = sendPromptToPython(prompt);
+        if (content == null || content.isBlank())
+            throw new RuntimeException("AI 응답이 비어 있습니다.");
 
-        Map<String, Object> requestBody = new LinkedHashMap<>();
-        requestBody.put("model", GMS_MODEL);
-        requestBody.put("messages", List.of(
-                Map.of("role", "developer", "content", "You are a helpful assistant."),
-                Map.of("role", "user", "content", prompt)
-        ));
+        Script script = new Script();
+        script.setUser(user);
+        script.setGenre(genre);
 
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+        // 제목 추출
+        String[] lines = content.split("\n");
+        String title = Arrays.stream(lines)
+                .filter(line -> line.startsWith("제목:"))
+                .findFirst()
+                .map(line -> line.replace("제목:", "").trim())
+                .orElse("제목 없음");
 
-        try {
-            System.out.println("📤 [SCRIPT] GMS 대본 생성 요청 시작...");
-            ResponseEntity<Map> response = restTemplate.postForEntity(GMS_API_URL, entity, Map.class);
-            System.out.println("✅ [SCRIPT] GMS 응답 수신 완료");
-            Map body = response.getBody();
+        script.setTitle(title);
+        script.setContent(content);
 
-            List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
-            if (choices == null || choices.isEmpty())
-                throw new RuntimeException("AI 응답이 비어 있습니다.");
-
-            Map<String, Object> messageData = (Map<String, Object>) choices.get(0).get("message");
-            String content = (String) messageData.get("content");
-            if (content == null || content.isBlank())
-                content = "AI 응답을 불러오지 못했습니다.";
-
-            Script script = new Script();
-            script.setUser(user);
-            script.setGenre(genre);
-
-            String[] lines = content.split("\n");
-            String title = Arrays.stream(lines)
-                    .filter(line -> line.startsWith("제목:"))
-                    .findFirst()
-                    .map(line -> line.replace("제목:", "").trim())
-                    .orElse("제목 없음");
-
-            script.setTitle(title);
-            script.setContent(content);
-
-            return scriptRepository.save(script);
-
-        } catch (Exception e) {
-            System.err.println("❌ [SCRIPT ERROR] GMS 요청 중 오류 발생:");
-            e.printStackTrace();
-            throw new RuntimeException("AI 대본 생성 실패: " + e.getMessage());
-        }
+        return scriptRepository.save(script);
     }
 }
