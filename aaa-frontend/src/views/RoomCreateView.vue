@@ -19,22 +19,16 @@
 
       <!-- 폼 -->
       <form @submit.prevent="createRoom" class="space-y-6">
-        <!-- 대본 선택 -->
+        <!-- ✅ 백엔드의 @RequestParam Long scriptId 와 연결됨 -->
         <div>
-          <label class="block text-sm font-medium mb-2 text-gray-700">대본 선택</label>
-          <select
-            v-model="selectedScriptId"
+          <label class="block text-sm font-medium mb-2 text-gray-700">대본 ID</label>
+          <input
+            v-model="scriptId"
+            type="number"
+            placeholder="연결할 대본 ID를 입력하세요"
             class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary transition"
             required
-          >
-            <option value="" disabled>대본을 선택하세요</option>
-            <option v-for="script in scripts" :key="script.id" :value="script.id">
-              {{ script.title }}
-            </option>
-          </select>
-          <p class="text-xs text-gray-500 mt-2">
-            대본이 없다면 <router-link to="/scripts/create" class="text-primary hover:underline">대본 생성</router-link>을 먼저 해주세요.
-          </p>
+          />
         </div>
 
         <!-- 버튼 -->
@@ -51,45 +45,48 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Clapperboard, Plus } from 'lucide-vue-next'
 import axios from 'axios'
 
 const router = useRouter()
-const selectedScriptId = ref('')
-const scripts = ref([])
+const scriptId = ref(null)
+const user = JSON.parse(localStorage.getItem('user'))  // ✅ 백엔드의 hostId 로 전달될 사용자 정보
 
-onMounted(async () => {
-  try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/scripts`)
-    scripts.value = res.data || []
-  } catch (err) {
-    console.error('Failed to load scripts:', err)
-    scripts.value = [
-      { id: 1, title: '테스트 대본 1' },
-      { id: 2, title: '테스트 대본 2' }
-    ]
-  }
-})
+// ✅ 백엔드 RoomController.java 와의 매칭 구조 설명
+/*
+  ▪️ 백엔드 컨트롤러:
+     @PostMapping
+     public Room createRoom(@RequestParam Long scriptId, @RequestParam Long hostId)
+
+  ▪️ 즉, JSON body(@RequestBody)가 아닌 URL 파라미터로 전송해야 함.
+     axios.post(url, null, { params: { scriptId, hostId } })
+
+  ▪️ 최종 요청 형태:
+     POST http://localhost:8080/api/rooms?scriptId=1&hostId=3
+*/
 
 const createRoom = async () => {
-  const user = JSON.parse(localStorage.getItem('user') || '{"id":1}')
-  const hostId = user.id || 1
-  
-  console.log('=== 방 생성 ===')
-  console.log('scriptId:', selectedScriptId.value, 'hostId:', hostId)
-  
   try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_API_BASE_URL}/api/rooms?scriptId=${selectedScriptId.value}&hostId=${hostId}`
-    )
-    console.log('Success:', res.data)
-    alert('방이 생성되었습니다!')
+    // ✅ 두 번째 인자 null → body 없음 (RequestParam 매핑)
+    // ✅ 세 번째 인자 params → URL query string으로 전달됨
+    const res = await axios.post('http://localhost:8080/api/rooms', null, {
+      params: {
+        scriptId: scriptId.value,  // 대본 ID
+        hostId: user.id            // 현재 로그인한 사용자 ID
+      }
+    })
+
+    // ✅ 백엔드가 반환하는 Room 객체에는 roomUuid, id, status, script, host 등이 포함됨
+    const roomUuid = res.data.roomUuid
+    alert(`방이 생성되었습니다! (UUID: ${roomUuid})`)
+
+    // ✅ 생성된 Room의 id 기준으로 상세 페이지 이동
     router.push(`/rooms/${res.data.id}`)
   } catch (err) {
-    console.error('Error:', err.response?.data)
-    alert('방 생성 실패: ' + (err.response?.data?.message || '로그인이 필요합니다.'))
+    console.error('방 생성 실패:', err)
+    alert('방 생성 중 오류가 발생했습니다.')
   }
 }
 
