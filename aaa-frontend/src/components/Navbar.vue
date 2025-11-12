@@ -1,8 +1,12 @@
 <template>
   <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-6 py-2 flex justify-between items-center">
-      <router-link to="/" class="flex items-center space-x-2">
-        <Drama class="text-red-700" :size="28" />
+      <router-link to="/" class="flex items-center space-x-3">
+        <img 
+          src="/aaa 로고.png" 
+          alt="AAA Logo" 
+          class="h-10 w-auto object-contain mix-blend-multiply"
+        />
         <span class="text-xl font-bold bg-gradient-to-r from-red-700 to-amber-500 bg-clip-text text-transparent">AI Acting Academy</span>
       </router-link>
 
