@@ -1,14 +1,8 @@
 RoomView.vue
 <template>
-  <div class="min-h-screen bg-cream flex flex-col items-center py-4 px-8">
-    <!-- 제목 -->
-    <h1 class="text-2xl font-bold mb-4 flex items-center gap-2 text-dark">
-      <Drama :size="24" />
-      <span>연기 연습실</span>
-    </h1>
-
+  <div class="min-h-screen bg-cream flex flex-col items-center py-2 px-4">
     <!-- 메인 레이아웃 -->
-    <div class="w-full max-w-7xl flex flex-col md:flex-row gap-4">
+    <div class="w-full max-w-7xl flex flex-col md:flex-row gap-3 mt-2">
       <!-- 🎥 왼쪽: 비디오 영역 -->
       <div
         class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
@@ -19,7 +13,7 @@ RoomView.vue
           ref="remoteVideo"
           autoplay
           playsinline
-          class="w-full h-[60vh] object-cover"
+          class="w-full h-[50vh] object-cover"
         ></video>
         <div v-else class="text-gray-200 text-center">
           <div class="text-6xl mb-3">👤</div>
@@ -44,9 +38,9 @@ RoomView.vue
 
       <!-- 📜 오른쪽: 대본 영역 -->
       <div
-        class="w-full md:w-[30%] bg-white rounded-2xl shadow-lg p-4 h-[60vh] flex flex-col"
+        class="w-full md:w-[30%] bg-white rounded-xl shadow-lg p-3 h-[50vh] flex flex-col"
       >
-        <h2 class="text-lg font-semibold mb-3 flex items-center gap-2 text-dark"
+        <h2 class="text-base font-semibold mb-2 flex items-center gap-2 text-dark">
           <ScrollText :size="20" />
           <span>대본</span>
         </h2>
@@ -67,10 +61,10 @@ RoomView.vue
     </div>
 
     <!-- 버튼 영역 -->
-    <div class="flex justify-center gap-3 mt-4 flex-wrap">
+    <div class="flex justify-center gap-2 mt-2 flex-wrap">
       <button
         @click="startPractice"
-        class="btn-primary flex items-center gap-2"
+        class="btn-primary flex items-center gap-1 px-4 py-2 text-sm"
       >
         <Play :size="20" />
         연습 시작
@@ -79,7 +73,7 @@ RoomView.vue
       <button
         @click="toggleCamera"
         :class="[
-          'px-8 py-3 rounded-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2',
+          'px-4 py-2 text-sm rounded-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-1',
           cameraOn
             ? 'bg-gray-600 text-white hover:bg-gray-700'
             : 'btn-outline'
@@ -91,14 +85,14 @@ RoomView.vue
 
       <button
         @click="finishPractice"
-        class="border-2 border-amber-500 text-amber-500 px-8 py-3 rounded-lg font-semibold hover:bg-amber-500 hover:text-white transition-all duration-300 flex items-center gap-2"
+        class="border-2 border-amber-500 text-amber-500 px-4 py-2 text-sm rounded-lg font-semibold hover:bg-amber-500 hover:text-white transition-all duration-300 flex items-center gap-1"
       >
         <Flag :size="20" />
         연습 종료
       </button>
       <button
         @click="exitRoom"
-        class="border-2 border-gray-400 text-gray-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-400 hover:text-white transition-all duration-300 flex items-center gap-2"
+        class="border-2 border-gray-400 text-gray-600 px-4 py-2 text-sm rounded-lg font-semibold hover:bg-gray-400 hover:text-white transition-all duration-300 flex items-center gap-1"
       >
         <DoorOpen :size="20" />
         방 나가기
