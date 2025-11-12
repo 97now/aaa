@@ -94,7 +94,7 @@ const rooms = ref([])
 const fetchRooms = async () => {
   try {
     // ✅ 실제 API 요청
-    const res = await axios.get('http://localhost:8080/api/rooms')
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms`)
 
     /*
       ✅ 응답 예시
