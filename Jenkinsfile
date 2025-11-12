@@ -4,6 +4,7 @@ pipeline {
   environment {
     DEPLOY_PATH = "${WORKSPACE}"      // Jenkins 워크스페이스
     OPENAI_API_KEY = credentials('openai_api_key')
+    GMS_KEY = credentials('gms_key')  // ✅ Jenkins Credentials에 GMS_KEY 등록 필요
   }
 
   stages {
@@ -26,6 +27,20 @@ pipeline {
             sudo rm -rf /var/www/app/*
             sudo cp -r dist/* /var/www/app/
             sudo chown -R www-data:www-data /var/www/app
+          '''
+        }
+      }
+    }
+
+    // ✅ 신규 스테이지 추가 (GMS .env 파일 자동 생성)
+    stage('Prepare GMS Proxy Environment') {
+      steps {
+        echo '🧾 Preparing .env for GMS Proxy...'
+        dir('aaa-gms-proxy') {
+          sh '''
+            echo "GMS_KEY=$GMS_KEY" > .env
+            echo "MODEL_NAME=gpt-4o-mini" >> .env
+            echo "✅ Created aaa-gms-proxy/.env file"
           '''
         }
       }
