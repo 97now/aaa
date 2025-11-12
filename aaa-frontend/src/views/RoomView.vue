@@ -1,6 +1,6 @@
 RoomView.vue
 <template>
-  <div class="h-screen bg-cream flex flex-col px-4">
+  <div class="bg-cream flex flex-col px-4" style="height: calc(100vh - 80px);">
     <!-- 1. 제목 영역 (5%) -->
     <div class="py-2">
       <h1 class="text-lg font-bold flex items-center justify-center gap-2 text-dark">
