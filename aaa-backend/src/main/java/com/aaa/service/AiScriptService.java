@@ -8,9 +8,10 @@ import com.aaa.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.*;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -34,13 +35,21 @@ public class AiScriptService {
     private static final String GMS_MODEL = "gpt-4o-mini";
 
     public AiScriptService(ScriptRepository scriptRepository, UserRepository userRepository,
-                           RestTemplateBuilder restTemplateBuilder, ObjectMapper objectMapper) {
+                           ObjectMapper objectMapper) {
         this.scriptRepository = scriptRepository;
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
 
-        // ✅ Cloudflare 호환용 HttpClient 기반 설정
-        HttpClient httpClient = HttpClients.custom().build();
+        // ✅ Cloudflare 및 TLS1.3 완전 호환 HttpClient 설정
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofSeconds(10))
+                .setResponseTimeout(Timeout.ofSeconds(20))
+                .build();
+
+        HttpClient httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
         this.restTemplate = new RestTemplate(factory);
     }
@@ -55,14 +64,15 @@ public class AiScriptService {
         }
     }
 
-    // ✅ GMS 연결 테스트
+    // ✅ SSAFY GMS 연결 테스트
     public String testGmsApiConnection() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("User-Agent", "Mozilla/5.0 (compatible; SSAFY-GMS-Client/1.0)");
+        headers.set("User-Agent", "python-requests/2.31.0");
+        headers.set("Accept", "application/json");
+        headers.set("Connection", "keep-alive");
 
-        // ✅ GMS 공식 가이드 준수: developer + user 2단 구성
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
         requestBody.put("messages", List.of(
@@ -73,13 +83,14 @@ public class AiScriptService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
         try {
-            System.out.println("📤 [API-TEST] SSAFY GMS Chat Completions 호출 시작...");
+            System.out.println("📤 [GMS TEST] SSAFY GMS Chat Completions 요청 중...");
             ResponseEntity<String> response = restTemplate.postForEntity(GMS_API_URL, entity, String.class);
-            System.out.println("✅ [GMS 응답]");
-            System.out.println(response.getBody());
+            System.out.println("✅ [GMS 응답 수신]");
+            System.out.println("Status: " + response.getStatusCode());
+            System.out.println("Body: " + response.getBody());
             return response.getBody();
         } catch (Exception e) {
-            System.err.println("❌ [GMS ERROR] API 테스트 실패:");
+            System.err.println("❌ [GMS ERROR] API 호출 실패:");
             e.printStackTrace();
             return "GMS API 테스트 실패: " + e.getMessage();
         }
@@ -100,7 +111,8 @@ public class AiScriptService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(OPENAI_API_KEY);
-        headers.set("User-Agent", "Mozilla/5.0 (compatible; SSAFY-GMS-Client/1.0)");
+        headers.set("User-Agent", "python-requests/2.31.0");
+        headers.set("Accept", "application/json");
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", GMS_MODEL);
@@ -114,9 +126,9 @@ public class AiScriptService {
         try {
             System.out.println("📤 [SCRIPT] GMS 대본 생성 요청 시작...");
             ResponseEntity<Map> response = restTemplate.postForEntity(GMS_API_URL, entity, Map.class);
-            System.out.println("✅ [SCRIPT] GMS 응답 수신 완료: " + response);
-
+            System.out.println("✅ [SCRIPT] GMS 응답 수신 완료");
             Map body = response.getBody();
+
             List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
             if (choices == null || choices.isEmpty())
                 throw new RuntimeException("AI 응답이 비어 있습니다.");
