@@ -6,7 +6,7 @@ import os
 
 load_dotenv()
 GMS_KEY = os.getenv("GMS_KEY")
-MODEL_NAME = os.getenv("MODEL_NAME")
+MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
 
 app = FastAPI()
 

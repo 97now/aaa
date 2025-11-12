@@ -8,12 +8,14 @@ services:
       - "8081:8080"
     depends_on:
       - db
+      - gms-proxy        # ✅ Python GMS Proxy 의존성 추가
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/ai_acting_studio?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      PYTHON_PROXY_URL: http://gms-proxy:8000/generate   # ✅ Spring이 Python과 통신할 내부 주소
     restart: always
 
   frontend:
@@ -22,7 +24,7 @@ services:
     ports:
       - "5173:80"   # ✅ 프론트는 컨테이너 내부 80포트를 외부 5173으로 매핑
     restart: always
-
+  
   db:
     image: mysql:8.0.23
     container_name: aaa-mysql
@@ -35,11 +37,22 @@ services:
       - db_data:/var/lib/mysql
     restart: always
 
+  gms-proxy:   # ✅ Python GMS Proxy (GMS 연동 서버)
+    build:
+      context: ./aaa-gms-proxy
+    container_name: aaa-gms-proxy
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./aaa-gms-proxy/.env
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    restart: always
+
   nginx:
     image: nginx:latest
     container_name: aaa-nginx
     ports:
-      - "8088:80"      # ✅ 여기! 80 → 8088 로 변경
+      - "8088:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:

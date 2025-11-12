@@ -27,7 +27,7 @@ public class AiScriptService {
     private final UserRepository userRepository;
 
     // ✅ Python GMS Proxy 서버 주소 (필요 시 IP 수정)
-    private static final String PYTHON_PROXY_URL = "http://127.0.0.1:8000/generate";
+    private static final String PYTHON_PROXY_URL = "http://gms-proxy:8000/generate";
 
     public AiScriptService(ScriptRepository scriptRepository, UserRepository userRepository) {
         this.scriptRepository = scriptRepository;
