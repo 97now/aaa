@@ -1,8 +1,16 @@
 RoomView.vue
 <template>
-  <div class="min-h-screen bg-cream flex flex-col items-center py-2 px-4">
-    <!-- 메인 레이아웃 -->
-    <div class="w-full max-w-7xl flex flex-col md:flex-row gap-3 mt-2">
+  <div class="h-screen bg-cream flex flex-col px-4">
+    <!-- 1. 제목 영역 (5%) -->
+    <div class="py-2">
+      <h1 class="text-lg font-bold flex items-center justify-center gap-2 text-dark">
+        <Drama :size="20" />
+        <span>연기 연습실</span>
+      </h1>
+    </div>
+
+    <!-- 2. 메인 레이아웃 (80%) -->
+    <div class="flex-1 w-full max-w-7xl mx-auto flex flex-col md:flex-row gap-3">
       <!-- 🎥 왼쪽: 비디오 영역 -->
       <div
         class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
@@ -13,7 +21,7 @@ RoomView.vue
           ref="remoteVideo"
           autoplay
           playsinline
-          class="w-full h-[50vh] object-cover"
+          class="w-full h-full object-cover"
         ></video>
         <div v-else class="text-gray-200 text-center">
           <div class="text-6xl mb-3">👤</div>
@@ -38,7 +46,7 @@ RoomView.vue
 
       <!-- 📜 오른쪽: 대본 영역 -->
       <div
-        class="w-full md:w-[30%] bg-white rounded-xl shadow-lg p-3 h-[50vh] flex flex-col"
+        class="w-full md:w-[30%] bg-white rounded-xl shadow-lg p-3 flex flex-col"
       >
         <h2 class="text-base font-semibold mb-2 flex items-center gap-2 text-dark">
           <ScrollText :size="20" />
@@ -60,8 +68,8 @@ RoomView.vue
       </div>
     </div>
 
-    <!-- 버튼 영역 -->
-    <div class="flex justify-center gap-2 mt-2 flex-wrap">
+    <!-- 3. 버튼 영역 (15%) -->
+    <div class="py-3 flex justify-center gap-2 flex-wrap">
       <button
         @click="startPractice"
         class="btn-primary flex items-center gap-1 px-4 py-2 text-sm"
