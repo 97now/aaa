@@ -132,7 +132,7 @@ onMounted(async () => {
   console.log('Room ID:', route.params.id)
   
   try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`)
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`)
     console.log('Room response:', res.data)
     scriptText.value = res.data.script_content
   } catch (err) {
@@ -175,7 +175,7 @@ const toggleCamera = async () => {
 const startPractice = async () => {
   console.log('=== 연습 시작 ===')
   try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`, {
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`, {
       status: 'ONGOING',
     })
     console.log('연습 시작 성공')
@@ -190,7 +190,7 @@ const startPractice = async () => {
 const finishPractice = async () => {
   console.log('=== 연습 종료 ===')
   try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/rooms/${route.params.id}`, {
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`, {
       status: 'FINISHED',
     })
     console.log('연습 종료 성공')

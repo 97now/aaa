@@ -25,6 +25,9 @@ public class Room {
     @Column(nullable = false)
     private String status = "waiting"; // waiting / active / closed
 
+    // 기본 생성자
+    public Room() {}
+
     // Getter / Setter
     public Long getId() { return id; }
     public String getRoomUuid() { return roomUuid; }

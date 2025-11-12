@@ -62,7 +62,7 @@ const scripts = ref([])
 
 onMounted(async () => {
   try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/scripts`)
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/scripts`)
     scripts.value = res.data || []
   } catch (err) {
     console.error('Failed to load scripts:', err)
@@ -82,7 +82,7 @@ const createRoom = async () => {
   
   try {
     const res = await axios.post(
-      `${import.meta.env.VITE_API_BASE_URL}/rooms?scriptId=${selectedScriptId.value}&hostId=${hostId}`
+      `${import.meta.env.VITE_API_BASE_URL}/api/rooms?scriptId=${selectedScriptId.value}&hostId=${hostId}`
     )
     console.log('Success:', res.data)
     alert('방이 생성되었습니다!')

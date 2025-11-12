@@ -35,6 +35,9 @@ public class Script {
     @JoinColumn(name = "user_id")
     private User user;
 
+    // 기본 생성자
+    public Script() {}
+
     // Getter / Setter
     public Long getId() { return id; }
 

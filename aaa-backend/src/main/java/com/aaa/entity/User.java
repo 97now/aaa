@@ -23,6 +23,9 @@ public class User {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // 기본 생성자
+    public User() {}
+
     // getter, setter
     public Long getId() { return id; }
     public String getEmail() { return email; }

@@ -67,7 +67,7 @@ const fetchRooms = async () => {
   console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
   
   try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/rooms`)
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms`)
     console.log('Rooms response:', res.data)
     rooms.value = res.data || []
   } catch (err) {
