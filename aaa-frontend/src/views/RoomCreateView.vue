@@ -82,11 +82,10 @@ const createRoom = async () => {
         },
       }
     )
-    alert('방이 생성되었습니다!')
     router.push(`/rooms/${res.data.id}`)
   } catch (err) {
     console.error('방 생성 실패:', err)
-    alert('방 생성 중 오류가 발생했습니다.')
+    alert('방 생성 실패: ' + (err.response?.data?.message || '로그인이 필요합니다.'))
   }
 }
 
