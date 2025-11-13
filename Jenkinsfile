@@ -51,14 +51,15 @@ pipeline {
         echo '🚀 Building and Deploying containers...'
         dir("${DEPLOY_PATH}") {
           sh '''
-            echo "Stopping old containers..."
-            docker compose down || true
+            echo "Stopping and removing old containers..."
+            docker compose down --remove-orphans || true
+            docker rm -f aaa-backend aaa-frontend aaa-mysql aaa-gms-proxy aaa-nginx 2>/dev/null || true
 
             echo "Building new images..."
             docker compose build --pull
 
             echo "Starting containers..."
-            docker compose up -d --force-recreate
+            docker compose up -d
 
             echo "✅ Deployment completed successfully."
           '''
