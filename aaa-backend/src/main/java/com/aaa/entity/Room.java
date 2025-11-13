@@ -1,5 +1,6 @@
 package com.aaa.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.util.UUID;
 
@@ -16,10 +17,12 @@ public class Room {
 
     @ManyToOne
     @JoinColumn(name = "script_id")
+    @JsonIgnoreProperties({"user", "rooms"})
     private Script script;
 
     @ManyToOne
     @JoinColumn(name = "host_id")
+    @JsonIgnoreProperties({"scripts", "rooms"})
     private User host;
 
     @Column(nullable = false)
