@@ -47,27 +47,31 @@ public class RoomController {
             // DTO로 변환하여 순환 참조 방지
             List<Map<String, Object>> result = new ArrayList<>();
             for (Room room : rooms) {
-                Map<String, Object> roomData = new HashMap<>();
-                roomData.put("id", room.getId());
-                roomData.put("roomUuid", room.getRoomUuid());
-                roomData.put("status", room.getStatus());
-                
-                if (room.getScript() != null) {
-                    Map<String, Object> scriptData = new HashMap<>();
-                    scriptData.put("id", room.getScript().getId());
-                    scriptData.put("title", room.getScript().getTitle());
-                    scriptData.put("content", room.getScript().getContent());
-                    roomData.put("script", scriptData);
+                try {
+                    Map<String, Object> roomData = new HashMap<>();
+                    roomData.put("id", room.getId());
+                    roomData.put("roomUuid", room.getRoomUuid());
+                    roomData.put("status", room.getStatus());
+                    
+                    if (room.getScript() != null) {
+                        Map<String, Object> scriptData = new HashMap<>();
+                        scriptData.put("id", room.getScript().getId());
+                        scriptData.put("title", room.getScript().getTitle());
+                        scriptData.put("content", room.getScript().getContent());
+                        roomData.put("script", scriptData);
+                    }
+                    
+                    if (room.getHost() != null) {
+                        Map<String, Object> hostData = new HashMap<>();
+                        hostData.put("id", room.getHost().getId());
+                        hostData.put("nickname", room.getHost().getNickname());
+                        roomData.put("host", hostData);
+                    }
+                    
+                    result.add(roomData);
+                } catch (Exception e) {
+                    log.error("방 변환 실패 (Room ID: {}): ", room.getId(), e);
                 }
-                
-                if (room.getHost() != null) {
-                    Map<String, Object> hostData = new HashMap<>();
-                    hostData.put("id", room.getHost().getId());
-                    hostData.put("nickname", room.getHost().getNickname());
-                    roomData.put("host", hostData);
-                }
-                
-                result.add(roomData);
             }
             
             return ResponseEntity.ok(result);
