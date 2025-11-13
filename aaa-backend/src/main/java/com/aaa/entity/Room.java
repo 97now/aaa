@@ -15,14 +15,12 @@ public class Room {
     @Column(nullable = false, unique = true)
     private String roomUuid = UUID.randomUUID().toString();
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "script_id")
-    @JsonIgnoreProperties({"user", "rooms"})
     private Script script;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "host_id")
-    @JsonIgnoreProperties({"scripts", "rooms"})
     private User host;
 
     @Column(nullable = false)

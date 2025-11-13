@@ -32,9 +32,8 @@ public class Script {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
-    @JsonIgnoreProperties({"scripts", "rooms"})
     private User user;
 
     // 기본 생성자
