@@ -1,12 +1,11 @@
 <template>
-  <nav class="bg-gradient-to-r from-red-900 via-red-800 to-amber-900 shadow-lg sticky top-0 z-50">
+  <nav class="bg-gradient-to-r from-red-900 via-red-800 to-amber-900 shadow-lg">
     <div class="max-w-7xl mx-auto px-6 py-2 flex justify-between items-center">
       <router-link to="/">
         <img 
           src="/aaa 로고2.png" 
           alt="AAA Logo" 
           class="h-16 w-auto"
-          style="background: transparent; mix-blend-mode: darken;"
         />
       </router-link>
 
