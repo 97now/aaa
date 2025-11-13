@@ -53,12 +53,16 @@ public class RoomController {
                     roomData.put("roomUuid", room.getRoomUuid());
                     roomData.put("status", room.getStatus());
                     
-                    if (room.getScript() != null) {
-                        Map<String, Object> scriptData = new HashMap<>();
-                        scriptData.put("id", room.getScript().getId());
-                        scriptData.put("title", room.getScript().getTitle());
-                        scriptData.put("content", room.getScript().getContent());
-                        roomData.put("script", scriptData);
+                    try {
+                        if (room.getScript() != null) {
+                            Map<String, Object> scriptData = new HashMap<>();
+                            scriptData.put("id", room.getScript().getId());
+                            scriptData.put("title", room.getScript().getTitle());
+                            scriptData.put("content", room.getScript().getContent());
+                            roomData.put("script", scriptData);
+                        }
+                    } catch (Exception e) {
+                        log.warn("Script 정보 로드 실패", e);
                     }
                     
                     if (room.getHost() != null) {
