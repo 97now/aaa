@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-6 py-2 flex justify-between items-center">
       <router-link to="/">
         <img 
-          src="/aaa 로고.png" 
+          src="/aaa 로고2.png" 
           alt="AAA Logo" 
           class="h-16 w-auto"
           style="background: transparent; mix-blend-mode: darken;"
