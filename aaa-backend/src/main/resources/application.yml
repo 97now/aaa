@@ -10,10 +10,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
-    defer-datasource-initialization: true # JPA 스키마 생성 후 data.sql을 실행하도록 설정
-  sql:
-    init:
-      mode: always
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    open-in-view: false
 
 server:
   port: 8080

@@ -23,14 +23,9 @@ public class GenreController {
 
     @GetMapping
     public ResponseEntity<List<Genre>> getAllGenres() {
-        try {
-            log.info("장르 목록 조회 시작");
-            List<Genre> genres = genreRepository.findAll();
-            log.info("장르 목록 조회 성공: {} 개", genres.size());
-            return ResponseEntity.ok(genres);
-        } catch (Exception e) {
-            log.error("장르 목록 조회 실패, 빈 리스트 반환: ", e);
-            return ResponseEntity.ok(new ArrayList<>());
-        }
+        log.info("장르 목록 조회 시작");
+        List<Genre> genres = genreRepository.findAll();
+        log.info("장르 목록 조회 성공: {} 개", genres.size());
+        return ResponseEntity.ok(genres);
     }
 }
