@@ -7,10 +7,12 @@ import com.aaa.repository.RoomRepository;
 import com.aaa.repository.ScriptRepository;
 import com.aaa.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class RoomService {
 
     private final RoomRepository roomRepository;
@@ -37,7 +39,18 @@ public class RoomService {
     }
 
     // 전체 방 목록 조회
+    @Transactional(readOnly = true)
     public List<Room> getAllRooms() {
-        return roomRepository.findAll();
+        List<Room> rooms = roomRepository.findAll();
+        // Lazy 로딩 강제 초기화
+        rooms.forEach(room -> {
+            if (room.getScript() != null) {
+                room.getScript().getTitle();
+            }
+            if (room.getHost() != null) {
+                room.getHost().getNickname();
+            }
+        });
+        return rooms;
     }
 }
