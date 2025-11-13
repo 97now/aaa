@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/gegnres")
+@RequestMapping("/api/genres")
 @CrossOrigin(origins = "*")
 public class GenreController {
 

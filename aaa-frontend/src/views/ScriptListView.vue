@@ -162,7 +162,7 @@ const genreOptions = ref([])
 // 장르 목록 불러오기
 onMounted(async () => {
   try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/gegnres`)
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/genres`)
     genreOptions.value = res.data.map(g => ({ id: g.id, name: g.nameKo }))
   } catch (err) {
     console.error('장르 조회 실패:', err)
