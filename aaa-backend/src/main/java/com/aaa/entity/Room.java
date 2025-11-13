@@ -6,6 +6,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "room")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Room {
 
     @Id
@@ -15,12 +16,14 @@ public class Room {
     @Column(nullable = false, unique = true)
     private String roomUuid = UUID.randomUUID().toString();
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "script_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "user", "genre"})
     private Script script;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "host_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "password"})
     private User host;
 
     @Column(nullable = false)

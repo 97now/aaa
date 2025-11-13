@@ -70,7 +70,9 @@
               </div>
             </div>
             
-            <button type="submit" class="w-full btn-primary py-3">대본 생성하기</button>
+            <button type="submit" :disabled="isGenerating" class="w-full btn-primary py-3 disabled:opacity-50 disabled:cursor-not-allowed">
+              {{ isGenerating ? 'AI가 대본을 생성하는 중...' : '대본 생성하기' }}
+            </button>
           </form>
         </div>
       </div>
@@ -209,19 +211,44 @@ const autoGrow = (refName) => {
   el.style.height = el.scrollHeight + 'px'
 }
 
-const handleCreate = () => {
-  scripts.value.unshift({
-    id: Date.now(),
-    title: form.value.situation.slice(0, 15) || '새 대본',
-    summary: form.value.emotion || '생성된 대본 요약이 여기에 표시됩니다.',
-    likes: 0,
-    content: '여기에 생성된 대본 전체 텍스트가 표시됩니다.',
-    situation: form.value.situation,
-    emotion: form.value.emotion,
-    genres: [...form.value.genres]
-  })
-  closeCreateModal()
-  form.value = { situation: '', emotion: '', genres: [] }
+const isGenerating = ref(false)
+
+const handleCreate = async () => {
+  if (!form.value.situation || !form.value.emotion || form.value.genres.length === 0) {
+    alert('상황, 감정, 장르를 모두 입력해주세요.')
+    return
+  }
+
+  isGenerating.value = true
+  try {
+    const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/ai/generate`, {
+      userId: 1,
+      genre: genreOptions.value.find(g => g.id === form.value.genres[0])?.name || 'drama',
+      situation: form.value.situation,
+      emotion: form.value.emotion,
+      length: 800
+    })
+
+    const newScript = {
+      id: res.data.id,
+      title: res.data.title,
+      summary: form.value.emotion,
+      likes: 0,
+      content: res.data.content,
+      situation: form.value.situation,
+      emotion: form.value.emotion,
+      genres: form.value.genres.map(gId => genreOptions.value.find(g => g.id === gId)?.name).filter(Boolean)
+    }
+
+    scripts.value.unshift(newScript)
+    closeCreateModal()
+    form.value = { situation: '', emotion: '', genres: [] }
+  } catch (err) {
+    console.error('대본 생성 실패:', err)
+    alert('대본 생성에 실패했습니다. 다시 시도해주세요.')
+  } finally {
+    isGenerating.value = false
+  }
 }
 </script>
 

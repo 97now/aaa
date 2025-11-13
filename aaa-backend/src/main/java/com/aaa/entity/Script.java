@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "script")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Script {
 
     @Id
@@ -15,8 +16,9 @@ public class Script {
     @Column(nullable = false)
     private String title;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "genre_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Genre genre;
 
 
@@ -32,8 +34,9 @@ public class Script {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "password"})
     private User user;
 
     // 기본 생성자
