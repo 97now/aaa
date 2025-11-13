@@ -7,10 +7,8 @@ services:
     ports:
       - "8081:8080"
     depends_on:
-      db:
-        condition: service_healthy
-      gms-proxy:
-        condition: service_started
+      - db
+      - gms-proxy
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/ai_acting_studio?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
       SPRING_DATASOURCE_USERNAME: root
@@ -19,12 +17,6 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       PYTHON_PROXY_URL: http://gms-proxy:8000/generate
     restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api/hello"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
 
   frontend:
     build: ./aaa-frontend
@@ -44,12 +36,6 @@ services:
     volumes:
       - db_data:/var/lib/mysql
     restart: always
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
 
   gms-proxy:   # ✅ Python GMS Proxy (GMS 연동 서버)
     build:
