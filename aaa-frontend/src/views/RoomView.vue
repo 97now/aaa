@@ -149,37 +149,33 @@ const configuration = {
   ]
 }
 
-// WebSocket 연결 (임시 비활성화)
+// WebSocket 연결
 const connectWebSocket = () => {
-  return // 임시 비활성화
   try {
     const socket = new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`)
     stompClient = new Client({
       webSocketFactory: () => socket,
       reconnectDelay: 5000,
       onConnect: () => {
-      console.log('WebSocket 연결 성공')
-      connectionStatus.value = '연결됨'
-      
-      // 방 구독
-      stompClient.subscribe(`/topic/room/${route.params.id}`, (message) => {
-        const data = JSON.parse(message.body)
-        console.log('메시지 수신:', data)
+        console.log('WebSocket 연결 성공')
+        connectionStatus.value = '연결됨'
         
-        if (data.type === 'join') {
-          participants.value.push(data.user)
-        } else if (data.type === 'leave') {
-          participants.value = participants.value.filter(p => p.id !== data.user.id)
-        }
-      })
-      
-      // 참가 알림
-      const user = JSON.parse(localStorage.getItem('user') || '{}')
-      stompClient.publish({
-        destination: `/app/room/${route.params.id}/join`,
-        body: JSON.stringify({ user: { id: user.id, nickname: user.nickname } })
-      })
-    },
+        // WebRTC 시그널링 구독
+        stompClient.subscribe(`/topic/room/${route.params.id}`, async (message) => {
+          const data = JSON.parse(message.body)
+          console.log('시그널 수신:', data.type)
+          
+          if (data.type === 'offer') {
+            await handleOffer(data)
+          } else if (data.type === 'answer') {
+            await handleAnswer(data)
+          } else if (data.type === 'ice') {
+            await handleIce(data)
+          }
+        })
+        
+        participants.value.push({ name: '나' })
+      },
       onStompError: (frame) => {
         console.error('STOMP 에러:', frame)
         connectionStatus.value = '연결 실패'
@@ -193,11 +189,94 @@ const connectWebSocket = () => {
   }
 }
 
+// WebRTC Offer 생성 및 전송
+const createOffer = async () => {
+  if (!peerConnection) {
+    peerConnection = new RTCPeerConnection(configuration)
+    
+    peerConnection.onicecandidate = (e) => {
+      if (e.candidate && stompClient) {
+        stompClient.publish({
+          destination: `/app/room/${route.params.id}/ice`,
+          body: JSON.stringify({ candidate: e.candidate })
+        })
+      }
+    }
+    
+    peerConnection.ontrack = (e) => {
+      mainStream.value = e.streams[0]
+      if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0]
+    }
+    
+    if (localStream.value) {
+      localStream.value.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream.value)
+      })
+    }
+  }
+  
+  const offer = await peerConnection.createOffer()
+  await peerConnection.setLocalDescription(offer)
+  
+  stompClient.publish({
+    destination: `/app/room/${route.params.id}/offer`,
+    body: JSON.stringify({ sdp: offer })
+  })
+}
+
+// Offer 처리
+const handleOffer = async (data) => {
+  if (!peerConnection) {
+    peerConnection = new RTCPeerConnection(configuration)
+    
+    peerConnection.onicecandidate = (e) => {
+      if (e.candidate && stompClient) {
+        stompClient.publish({
+          destination: `/app/room/${route.params.id}/ice`,
+          body: JSON.stringify({ candidate: e.candidate })
+        })
+      }
+    }
+    
+    peerConnection.ontrack = (e) => {
+      mainStream.value = e.streams[0]
+      if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0]
+    }
+    
+    if (localStream.value) {
+      localStream.value.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream.value)
+      })
+    }
+  }
+  
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp))
+  const answer = await peerConnection.createAnswer()
+  await peerConnection.setLocalDescription(answer)
+  
+  stompClient.publish({
+    destination: `/app/room/${route.params.id}/answer`,
+    body: JSON.stringify({ sdp: answer })
+  })
+}
+
+// Answer 처리
+const handleAnswer = async (data) => {
+  if (peerConnection) {
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp))
+  }
+}
+
+// ICE Candidate 처리
+const handleIce = async (data) => {
+  if (peerConnection && data.candidate) {
+    await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate))
+  }
+}
+
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
-  // WebSocket 임시 비활성화 (백엔드 서버 문제 해결 후 활성화)
-  // connectWebSocket()
-  connectionStatus.value = 'WebSocket 비활성화'
+  connectWebSocket()
   console.log('=== 방 상세 조회 ===')
   console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
   console.log('Room ID:', route.params.id)
@@ -229,6 +308,11 @@ const toggleCamera = async () => {
         if (localVideo.value) localVideo.value.srcObject = stream
       }, 200)
       cameraOn.value = true
+      
+      // WebRTC Offer 생성 (첫 번째 참가자)
+      if (stompClient && stompClient.connected) {
+        setTimeout(() => createOffer(), 1000)
+      }
     } catch {
       alert('카메라 권한을 허용해주세요.')
     }
