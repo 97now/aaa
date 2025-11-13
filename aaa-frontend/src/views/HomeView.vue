@@ -2,6 +2,19 @@
   <div class="min-h-screen">
     <!-- Hero Section - Fullscreen -->
     <section class="hero-fullscreen text-center flex items-center justify-center px-6 animate-fade-in relative" style="overflow: hidden;" @click="toggleCurtain">
+      <!-- 상단 오버레이: 로고 & 로그인 -->
+      <div class="absolute top-0 left-0 right-0 z-50 flex justify-between items-center p-4">
+        <router-link to="/">
+          <img src="/aaa 로고2.png" alt="AAA Logo" class="h-16 w-auto" />
+        </router-link>
+        <router-link v-if="!isLoggedIn" to="/login" class="px-6 py-2 text-white font-semibold hover:text-amber-300 transition-colors" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+          로그인
+        </router-link>
+        <button v-else @click.stop="logout" class="px-6 py-2 text-white font-semibold hover:text-amber-300 transition-colors" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+          로그아웃
+        </button>
+      </div>
+      
       <!-- Curtains -->
       <div class="curtain-left" :class="{ 'curtain-open': curtainOpen }"></div>
       <div class="curtain-right" :class="{ 'curtain-open': curtainOpen }"></div>
@@ -37,11 +50,14 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ScrollText, Video } from 'lucide-vue-next'
 
+const router = useRouter()
 const typedText = ref('')
 const typingComplete = ref(false)
 const curtainOpen = ref(false)
+const isLoggedIn = ref(false)
 const fullText = 'AI 작가와 완성하는\n당신의 무대'
 let currentIndex = 0
 
@@ -67,8 +83,18 @@ const startTyping = () => {
   setTimeout(typeWriter, 500)
 }
 
+const logout = () => {
+  if (confirm('로그아웃 하시겠습니까?')) {
+    localStorage.removeItem('user')
+    isLoggedIn.value = false
+    alert('로그아웃 되었습니다.')
+    router.push('/')
+  }
+}
+
 onMounted(() => {
-  // 초기 로드 시 아무것도 하지 않음
+  const user = localStorage.getItem('user')
+  if (user) isLoggedIn.value = true
 })
 </script>
 
