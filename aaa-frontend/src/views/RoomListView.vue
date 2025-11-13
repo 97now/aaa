@@ -33,9 +33,9 @@
               🎬 대본: {{ room.script?.title || '제목 없음' }}
             </h2>
 
-            <!-- ✅ 백엔드의 roomUuid 필드 표시 -->
+            <!-- ✅ 백엔드의 room.id 필드 표시 -->
             <p class="text-sm text-gray-600 mb-1">
-              방 UUID: <span class="font-mono">{{ room.roomUuid }}</span>
+              방 번호: <span class="font-mono">#{{ room.id }}</span>
             </p>
 
             <!-- ✅ 백엔드의 room.status (waiting / active / closed) 값 표시 -->
