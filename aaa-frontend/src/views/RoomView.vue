@@ -110,10 +110,11 @@ RoomView.vue
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Drama, ScrollText, Play, Video, VideoOff, Flag, DoorOpen } from 'lucide-vue-next'
 import axios from 'axios'
+import { io } from 'socket.io-client'
 
 const route = useRoute()
 const router = useRouter()
@@ -125,10 +126,28 @@ const mainStream = ref(null)
 const mainParticipant = ref({ name: '상대방' })
 const localVideo = ref(null)
 const remoteVideo = ref(null)
-const cameraOn = ref(false) // 카메라 상태 플래그
+const cameraOn = ref(false)
+
+// WebRTC
+let socket = null
+let peerConnection = null
+const configuration = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]
+}
+
+// WebRTC 초기화
+const initWebRTC = () => {
+  console.log('WebRTC 준비 (Socket 서버 대기 중)')
+  // socket = io(import.meta.env.VITE_API_BASE_URL)
+  // socket.emit('join-room', route.params.id)
+}
 
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
+  initWebRTC()
   console.log('=== 방 상세 조회 ===')
   console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
   console.log('Room ID:', route.params.id)
@@ -206,7 +225,20 @@ const finishPractice = async () => {
 // 🚪 방 나가기
 const exitRoom = () => {
   if (confirm('정말 방을 나가시겠습니까?')) {
+    if (localStream.value) {
+      localStream.value.getTracks().forEach(track => track.stop())
+    }
+    if (peerConnection) peerConnection.close()
+    if (socket) socket.disconnect()
     router.push('/rooms')
   }
 }
+
+onUnmounted(() => {
+  if (localStream.value) {
+    localStream.value.getTracks().forEach(track => track.stop())
+  }
+  if (peerConnection) peerConnection.close()
+  if (socket) socket.disconnect()
+})
 </script>
