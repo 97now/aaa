@@ -2,11 +2,19 @@ RoomView.vue
 <template>
   <div class="bg-cream flex flex-col px-4" style="height: calc(100vh - 80px);">
     <!-- 1. 제목 영역 (5%) -->
-    <div class="py-2">
-      <h1 class="text-lg font-bold flex items-center justify-center gap-2 text-dark">
+    <div class="py-2 flex justify-between items-center">
+      <h1 class="text-lg font-bold flex items-center gap-2 text-dark">
         <Drama :size="20" />
         <span>연기 연습실</span>
       </h1>
+      <div class="flex items-center gap-2">
+        <span :class="connectionStatus === '연결됨' ? 'text-green-600' : 'text-gray-500'" class="text-sm">
+          ● {{ connectionStatus }}
+        </span>
+        <span class="text-sm text-gray-600">
+          참가자: {{ participants.length }}명
+        </span>
+      </div>
     </div>
 
     <!-- 2. 메인 레이아웃 (80%) -->
@@ -114,7 +122,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Drama, ScrollText, Play, Video, VideoOff, Flag, DoorOpen } from 'lucide-vue-next'
 import axios from 'axios'
-import { io } from 'socket.io-client'
+import { Client } from '@stomp/stompjs'
+import SockJS from 'sockjs-client'
 
 const route = useRoute()
 const router = useRouter()
@@ -124,12 +133,14 @@ const scriptText = ref('')
 const localStream = ref(null)
 const mainStream = ref(null)
 const mainParticipant = ref({ name: '상대방' })
+const participants = ref([])
+const connectionStatus = ref('연결 대기 중')
 const localVideo = ref(null)
 const remoteVideo = ref(null)
 const cameraOn = ref(false)
 
 // WebRTC
-let socket = null
+let stompClient = null
 let peerConnection = null
 const configuration = {
   iceServers: [
@@ -138,16 +149,47 @@ const configuration = {
   ]
 }
 
-// WebRTC 초기화
-const initWebRTC = () => {
-  console.log('WebRTC 준비 (Socket 서버 대기 중)')
-  // socket = io(import.meta.env.VITE_API_BASE_URL)
-  // socket.emit('join-room', route.params.id)
+// WebSocket 연결
+const connectWebSocket = () => {
+  const socket = new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`)
+  stompClient = new Client({
+    webSocketFactory: () => socket,
+    reconnectDelay: 5000,
+    onConnect: () => {
+      console.log('WebSocket 연결 성공')
+      connectionStatus.value = '연결됨'
+      
+      // 방 구독
+      stompClient.subscribe(`/topic/room/${route.params.id}`, (message) => {
+        const data = JSON.parse(message.body)
+        console.log('메시지 수신:', data)
+        
+        if (data.type === 'join') {
+          participants.value.push(data.user)
+        } else if (data.type === 'leave') {
+          participants.value = participants.value.filter(p => p.id !== data.user.id)
+        }
+      })
+      
+      // 참가 알림
+      const user = JSON.parse(localStorage.getItem('user') || '{}')
+      stompClient.publish({
+        destination: `/app/room/${route.params.id}/join`,
+        body: JSON.stringify({ user: { id: user.id, nickname: user.nickname } })
+      })
+    },
+    onStompError: (frame) => {
+      console.error('STOMP 에러:', frame)
+      connectionStatus.value = '연결 실패'
+    }
+  })
+  
+  stompClient.activate()
 }
 
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
-  initWebRTC()
+  connectWebSocket()
   console.log('=== 방 상세 조회 ===')
   console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
   console.log('Room ID:', route.params.id)
@@ -229,7 +271,7 @@ const exitRoom = () => {
       localStream.value.getTracks().forEach(track => track.stop())
     }
     if (peerConnection) peerConnection.close()
-    if (socket) socket.disconnect()
+    if (stompClient) stompClient.deactivate()
     router.push('/rooms')
   }
 }
@@ -239,6 +281,6 @@ onUnmounted(() => {
     localStream.value.getTracks().forEach(track => track.stop())
   }
   if (peerConnection) peerConnection.close()
-  if (socket) socket.disconnect()
+  if (stompClient) stompClient.deactivate()
 })
 </script>
