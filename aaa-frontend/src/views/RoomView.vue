@@ -149,13 +149,15 @@ const configuration = {
   ]
 }
 
-// WebSocket 연결
+// WebSocket 연결 (임시 비활성화)
 const connectWebSocket = () => {
-  const socket = new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`)
-  stompClient = new Client({
-    webSocketFactory: () => socket,
-    reconnectDelay: 5000,
-    onConnect: () => {
+  return // 임시 비활성화
+  try {
+    const socket = new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`)
+    stompClient = new Client({
+      webSocketFactory: () => socket,
+      reconnectDelay: 5000,
+      onConnect: () => {
       console.log('WebSocket 연결 성공')
       connectionStatus.value = '연결됨'
       
@@ -178,18 +180,24 @@ const connectWebSocket = () => {
         body: JSON.stringify({ user: { id: user.id, nickname: user.nickname } })
       })
     },
-    onStompError: (frame) => {
-      console.error('STOMP 에러:', frame)
-      connectionStatus.value = '연결 실패'
-    }
-  })
-  
-  stompClient.activate()
+      onStompError: (frame) => {
+        console.error('STOMP 에러:', frame)
+        connectionStatus.value = '연결 실패'
+      }
+    })
+    
+    stompClient.activate()
+  } catch (err) {
+    console.error('WebSocket 연결 실패:', err)
+    connectionStatus.value = '연결 실패'
+  }
 }
 
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
-  connectWebSocket()
+  // WebSocket 임시 비활성화 (백엔드 서버 문제 해결 후 활성화)
+  // connectWebSocket()
+  connectionStatus.value = 'WebSocket 비활성화'
   console.log('=== 방 상세 조회 ===')
   console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
   console.log('Room ID:', route.params.id)
