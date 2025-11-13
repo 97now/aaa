@@ -61,9 +61,9 @@
               <div class="flex flex-col">
                 <label class="text-sm font-semibold mb-2 text-gray-700">장르</label>
                 <div class="border border-gray-200 rounded-md px-3 py-2 h-[120px] overflow-y-auto">
-                  <label v-for="g in genreOptions" :key="g" class="flex items-center gap-2 text-gray-700 text-sm mb-2 last:mb-0">
-                    <input type="checkbox" :value="g" v-model="form.genres" class="rounded border-gray-300 text-red-700 focus:ring-red-200" />
-                    <span>{{ g }}</span>
+                  <label v-for="g in genreOptions" :key="g.id" class="flex items-center gap-2 text-gray-700 text-sm mb-2 last:mb-0">
+                    <input type="checkbox" :value="g.id" v-model="form.genres" class="rounded border-gray-300 text-red-700 focus:ring-red-200" />
+                    <span>{{ g.name }}</span>
                   </label>
                 </div>
                 <p class="text-xs text-gray-400 mt-1">여러 개 선택할 수 있어요</p>
@@ -109,8 +109,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { Heart } from 'lucide-vue-next'
+import axios from 'axios'
 
 const activeTab = ref('latest')
 const showCreateModal = ref(false)
@@ -156,7 +157,25 @@ const form = ref({
   genres: []
 })
 
-const genreOptions = ['누아르', '스릴러', '로맨스', '멜로', '코미디', '판타지', '드라마', '사극', '가족', '청춘']
+const genreOptions = ref([])
+
+// 장르 목록 불러오기
+onMounted(async () => {
+  try {
+    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/gegnres`)
+    genreOptions.value = res.data.map(g => ({ id: g.id, name: g.nameKo }))
+  } catch (err) {
+    console.error('장르 조회 실패:', err)
+    genreOptions.value = [
+      { id: 1, name: '코미디' },
+      { id: 2, name: '로맨스' },
+      { id: 3, name: '드라마' },
+      { id: 4, name: '스릴러' },
+      { id: 5, name: '누아르' },
+      { id: 6, name: '액션' }
+    ]
+  }
+})
 
 const situationRef = ref(null)
 const emotionRef = ref(null)
