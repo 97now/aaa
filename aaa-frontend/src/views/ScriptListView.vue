@@ -165,13 +165,12 @@ const genreOptions = ref([])
 onMounted(async () => {
   try {
     const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/genres`)
-    genreOptions.value = res.data.map(g => ({ id: g.id, name: g.nameKo }))
+    genreOptions.value = res.data.map(g => ({ id: g.id, name: g.nameKo, nameEn: g.nameEn }))
   } catch (err) {
     console.error('장르 조회 실패:', err)
     genreOptions.value = [
       { id: 1, name: '코미디' },
       { id: 2, name: '로맨스' },
-      { id: 3, name: '드라마' },
       { id: 4, name: '스릴러' },
       { id: 5, name: '누아르' },
       { id: 6, name: '액션' }
@@ -223,7 +222,7 @@ const handleCreate = async () => {
   try {
     const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/ai/generate`, {
       userId: 1,
-      genre: genreOptions.value.find(g => g.id === form.value.genres[0])?.name || 'drama',
+      genre: genreOptions.value.find(g => g.id === form.value.genres[0])?.nameEn || 'drama',
       situation: form.value.situation,
       emotion: form.value.emotion,
       length: 800
