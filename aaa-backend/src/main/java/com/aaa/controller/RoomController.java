@@ -34,10 +34,4 @@ public class RoomController {
     public Room getRoomById(@PathVariable Long id) {
         return roomService.getRoomById(id);
     }
-
-    // 방 삭제
-    @DeleteMapping("/{id}")
-    public void deleteRoom(@PathVariable Long id) {
-        roomService.deleteRoom(id);
-    }
 }

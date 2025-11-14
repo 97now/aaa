@@ -46,9 +46,4 @@ public class RoomService {
         return roomRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
     }
-
-    // 방 삭제
-    public void deleteRoom(Long id) {
-        roomRepository.deleteById(id);
-    }
 }
