@@ -27,26 +27,18 @@ public class Room {
     private User host;
 
     @Column(nullable = false)
-    private String status = "waiting";
+    private String status = "waiting"; // waiting / active / closed
 
-    @Column(nullable = false)
-    private int participantCount = 0;
-
+    // 기본 생성자
     public Room() {}
 
+    // Getter / Setter
     public Long getId() { return id; }
-
     public String getRoomUuid() { return roomUuid; }
-
     public Script getScript() { return script; }
     public void setScript(Script script) { this.script = script; }
-
     public User getHost() { return host; }
     public void setHost(User host) { this.host = host; }
-
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
-
-    public int getParticipantCount() { return participantCount; }
-    public void setParticipantCount(int participantCount) { this.participantCount = participantCount; }
 }

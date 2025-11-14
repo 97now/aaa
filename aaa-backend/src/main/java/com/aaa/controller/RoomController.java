@@ -1,6 +1,7 @@
 package com.aaa.controller;
 
 import com.aaa.entity.Room;
+import com.aaa.dto.RoomStatusRequest;
 import com.aaa.service.RoomService;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,8 +20,7 @@ public class RoomController {
 
     // 방 생성
     @PostMapping
-    public Room createRoom(@RequestParam Long scriptId,
-                           @RequestParam Long hostId) {
+    public Room createRoom(@RequestParam Long scriptId, @RequestParam Long hostId) {
         return roomService.createRoom(scriptId, hostId);
     }
 
@@ -36,21 +36,12 @@ public class RoomController {
         return roomService.getRoomById(id);
     }
 
-    // ⭐ 연습 상태 변경
+    // ⭐ 방 상태 변경 (waiting → active → closed)
     @PutMapping("/{id}/status")
-    public Room updateStatus(@PathVariable Long id, @RequestBody Room req) {
-        return roomService.updateStatus(id, req.getStatus());
-    }
-
-    // ⭐ 방 입장 (1:1 방 제한)
-    @PutMapping("/{id}/enter")
-    public Room enterRoom(@PathVariable Long id) {
-        return roomService.enterRoom(id);
-    }
-
-    // ⭐ 방 퇴장
-    @PutMapping("/{id}/leave")
-    public Room leaveRoom(@PathVariable Long id) {
-        return roomService.leaveRoom(id);
+    public Room updateRoomStatus(
+            @PathVariable Long id,
+            @RequestBody RoomStatusRequest request
+    ) {
+        return roomService.updateRoomStatus(id, request.status());
     }
 }
