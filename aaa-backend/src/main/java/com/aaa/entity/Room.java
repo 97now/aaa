@@ -27,15 +27,15 @@ public class Room {
     private User host;
 
     @Column(nullable = false)
-    private String status = "waiting";  
-    // waiting / active / closed
+    private String status = "waiting";
 
     @Column(nullable = false)
-    private int participantCount = 0;   // ⭐ 1:1 방 인원 체크용
+    private int participantCount = 0;
 
-    public Room() { }
+    public Room() {}
 
     public Long getId() { return id; }
+
     public String getRoomUuid() { return roomUuid; }
 
     public Script getScript() { return script; }
