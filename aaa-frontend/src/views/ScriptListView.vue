@@ -84,10 +84,13 @@
           <button @click="closeDetailModal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
           
           <h2 class="text-2xl font-bold text-red-900 mb-2">{{ selectedScript.title }}</h2>
-          <p class="text-sm text-gray-400 mb-4 flex items-center gap-3">
-            <span class="flex items-center gap-1 text-red-600"><Heart :size="16" :fill="'currentColor'" /> {{ selectedScript.likes }}</span>
-            <span v-if="selectedScript.genres?.length" class="text-gray-400">• {{ selectedScript.genres.join(', ') }}</span>
-          </p>
+          <div class="flex items-center justify-between mb-4">
+            <span v-if="selectedScript.genres?.length" class="text-sm text-gray-400">• {{ selectedScript.genres.join(', ') }}</span>
+            <button @click="toggleLike" class="flex items-center gap-1 text-red-600 hover:scale-110 transition-transform">
+              <Heart :size="20" :fill="isLiked ? 'currentColor' : 'none'" :stroke="'currentColor'" />
+              <span class="text-sm font-semibold">{{ selectedScript.likes }}</span>
+            </button>
+          </div>
           
           <p class="text-gray-700 leading-relaxed mb-6 whitespace-pre-line">{{ selectedScript.content }}</p>
           
@@ -179,7 +182,7 @@ onMounted(async () => {
       likes: s.likeCount || 0,
       content: s.content,
       genres: s.genre ? [s.genre.nameKo] : []
-    }))
+    })).reverse()
   } catch (err) {
     console.error('대본 목록 조회 실패:', err)
   }
@@ -208,6 +211,26 @@ const openDetailModal = (script) => {
 const closeDetailModal = () => {
   showDetailModal.value = false
   selectedScript.value = null
+  isLiked.value = false
+}
+
+const isLiked = ref(false)
+
+const toggleLike = () => {
+  if (!selectedScript.value) return
+  
+  if (isLiked.value) {
+    selectedScript.value.likes--
+    isLiked.value = false
+  } else {
+    selectedScript.value.likes++
+    isLiked.value = true
+  }
+  
+  const scriptInList = scripts.value.find(s => s.id === selectedScript.value.id)
+  if (scriptInList) {
+    scriptInList.likes = selectedScript.value.likes
+  }
 }
 
 const autoGrow = (refName) => {
