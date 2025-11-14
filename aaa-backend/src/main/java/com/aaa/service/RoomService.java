@@ -106,3 +106,7 @@ public class RoomService {
         return roomRepository.save(room);
     }
 }
+
+
+
+//롤백용주석
