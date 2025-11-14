@@ -2,6 +2,7 @@ package com.aaa.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+
 import java.util.UUID;
 
 @Entity
@@ -27,18 +28,26 @@ public class Room {
     private User host;
 
     @Column(nullable = false)
-    private String status = "waiting"; // waiting / active / closed
+    private String status = "waiting";
 
-    // 기본 생성자
+    // ⭐ 1대1 WebRTC 인원 제한을 위한 필드
+    @Column(nullable = false)
+    private int currentCount = 0;
+
     public Room() {}
 
-    // Getter / Setter
     public Long getId() { return id; }
     public String getRoomUuid() { return roomUuid; }
+
     public Script getScript() { return script; }
     public void setScript(Script script) { this.script = script; }
+
     public User getHost() { return host; }
     public void setHost(User host) { this.host = host; }
+
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public int getCurrentCount() { return currentCount; }
+    public void setCurrentCount(int currentCount) { this.currentCount = currentCount; }
 }
