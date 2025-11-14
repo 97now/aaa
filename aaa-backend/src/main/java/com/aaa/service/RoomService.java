@@ -25,9 +25,6 @@ public class RoomService {
         this.userRepository = userRepository;
     }
 
-    // ----------------------------------------
-    // 방 생성
-    // ----------------------------------------
     public Room createRoom(Long scriptId, Long hostId) {
         Script script = scriptRepository.findById(scriptId)
                 .orElseThrow(() -> new RuntimeException("대본을 찾을 수 없습니다."));
@@ -37,30 +34,21 @@ public class RoomService {
         Room room = new Room();
         room.setScript(script);
         room.setHost(host);
-        room.setParticipants(0);        // 초기 0명
-        room.setStatus("waiting");      // 초기 상태
+        room.setParticipantCount(0);
+        room.setStatus("waiting");
 
         return roomRepository.save(room);
     }
 
-    // ----------------------------------------
-    // 전체 목록 조회
-    // ----------------------------------------
     public List<Room> getAllRooms() {
         return roomRepository.findAll();
     }
 
-    // ----------------------------------------
-    // 상세 조회
-    // ----------------------------------------
     public Room getRoomById(Long id) {
         return roomRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
     }
 
-    // ----------------------------------------
-    // 상태 변경
-    // ----------------------------------------
     public Room updateStatus(Long roomId, String status) {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
@@ -69,40 +57,32 @@ public class RoomService {
         return roomRepository.save(room);
     }
 
-    // ----------------------------------------
-    // 방 입장 (1:1 방 제한)
-    // ----------------------------------------
     public Room enterRoom(Long roomId) {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
 
-        if (room.getParticipants() >= 2) {
+        if (room.getParticipantCount() >= 2) {
             throw new RuntimeException("이미 2명이 참여 중입니다.");
         }
 
-        room.setParticipants(room.getParticipants() + 1);
+        room.setParticipantCount(room.getParticipantCount() + 1);
 
-        // 2명 입장 → active 상태로 자동 변경
-        if (room.getParticipants() == 2) {
+        if (room.getParticipantCount() == 2) {
             room.setStatus("active");
         }
 
         return roomRepository.save(room);
     }
 
-    // ----------------------------------------
-    // 방 퇴장
-    // ----------------------------------------
     public Room leaveRoom(Long roomId) {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
 
-        int p = room.getParticipants();
+        int p = room.getParticipantCount();
         if (p > 0) p -= 1;
 
-        room.setParticipants(p);
+        room.setParticipantCount(p);
 
-        // 모두 나가면 waiting 상태로 돌아감
         if (p == 0) {
             room.setStatus("waiting");
         }
@@ -110,7 +90,3 @@ public class RoomService {
         return roomRepository.save(room);
     }
 }
-
-
-
-//롤백용주석
