@@ -4,6 +4,8 @@ import com.aaa.entity.Room;
 import com.aaa.service.RoomService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/rooms")
 @CrossOrigin(origins = "*")
@@ -17,29 +19,30 @@ public class RoomController {
 
     // 방 생성
     @PostMapping
-    public Room createRoom(@RequestParam Long scriptId, @RequestParam Long hostId) {
+    public Room createRoom(@RequestParam Long scriptId,
+                           @RequestParam Long hostId) {
         return roomService.createRoom(scriptId, hostId);
     }
 
     // 방 목록 조회
     @GetMapping
-    public Iterable<Room> getAllRooms() {
+    public List<Room> getAllRooms() {
         return roomService.getAllRooms();
     }
 
     // 방 상세 조회
     @GetMapping("/{id}")
-    public Room getRoom(@PathVariable Long id) {
+    public Room getRoomById(@PathVariable Long id) {
         return roomService.getRoomById(id);
     }
 
-    // ⭐ 방 상태 변경
+    // ⭐ 연습 상태 변경
     @PutMapping("/{id}/status")
-    public Room updateRoomStatus(@PathVariable Long id, @RequestBody Room body) {
-        return roomService.updateRoomStatus(id, body.getStatus());
+    public Room updateStatus(@PathVariable Long id, @RequestBody Room req) {
+        return roomService.updateStatus(id, req.getStatus());
     }
 
-    // ⭐ 방 입장 (1대1 제한)
+    // ⭐ 방 입장 (1:1 방 제한)
     @PutMapping("/{id}/enter")
     public Room enterRoom(@PathVariable Long id) {
         return roomService.enterRoom(id);
