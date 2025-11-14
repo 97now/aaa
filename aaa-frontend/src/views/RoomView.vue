@@ -310,8 +310,14 @@ const finishPractice = async () => {
 }
 
 // 🚪 방 나가기
-const exitRoom = () => {
+const exitRoom = async () => {
   if (confirm('정말 방을 나가시겠습니까?')) {
+    try {
+      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`)
+    } catch (err) {
+      console.error('방 삭제 실패:', err)
+    }
+    
     if (localStream.value) {
       localStream.value.getTracks().forEach(track => track.stop())
     }
