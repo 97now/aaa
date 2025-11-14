@@ -1,6 +1,6 @@
 <template>
   <div class="bg-cream flex flex-col h-screen overflow-hidden">
-    <!-- 1. 제목 영역 -->
+    <!-- 제목 영역 -->
     <div class="px-4 py-2 flex justify-between items-center flex-shrink-0">
       <h1 class="text-lg font-bold flex items-center gap-2 text-dark">
         <Drama :size="20" />
@@ -16,27 +16,25 @@
       </div>
     </div>
 
-    <!-- 2. 메인 레이아웃 -->
+    <!-- 메인 레이아웃 -->
     <div class="flex-1 px-4 flex gap-3 overflow-hidden">
-      <!-- 🎥 왼쪽: 비디오 영역 -->
-      <div
-        class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
-      >
+      <!-- 왼쪽: 비디오 영역 -->
+      <div class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center">
         <video
-          v-if="mainStream"
+          v-if="remoteStream"
           ref="remoteVideo"
           autoplay
           playsinline
           class="w-full h-full object-cover"
         ></video>
+
         <div v-else class="text-gray-200 text-center">
           <div class="text-6xl mb-3">👤</div>
-          <p class="text-lg">{{ mainParticipant.name || '상대방 대기 중' }}</p>
+          <p class="text-lg">상대방 대기 중</p>
         </div>
 
-        <div
-          class="absolute bottom-6 right-6 w-48 h-36 bg-gray-900/90 border border-white/50 rounded-lg shadow-lg overflow-hidden flex items-center justify-center"
-        >
+        <!-- 내 카메라 preview -->
+        <div class="absolute bottom-6 right-6 w-48 h-36 bg-gray-900/90 border border-white/50 rounded-lg shadow-lg overflow-hidden">
           <video
             v-if="localStream"
             ref="localVideo"
@@ -45,67 +43,61 @@
             playsinline
             class="w-full h-full object-cover"
           ></video>
-          <div v-else class="text-gray-200 text-sm">내 카메라</div>
         </div>
       </div>
 
-      <!-- 📜 오른쪽: 대본 영역 -->
+      <!-- 오른쪽: 대본 영역 -->
       <div class="w-[30%] bg-white rounded-xl shadow-lg p-3 flex flex-col overflow-hidden">
         <h2 class="text-base font-semibold mb-2 flex items-center gap-2 text-dark flex-shrink-0">
           <ScrollText :size="20" />
           <span>대본</span>
         </h2>
+
         <div class="flex-1 overflow-y-auto">
-          <div
-            v-if="scriptText"
-            class="bg-gray-50 rounded-lg p-4 shadow-inner whitespace-pre-line leading-relaxed text-gray-800"
-          >
-            {{ scriptText }}
-          </div>
-          <div
-            v-else
-            class="h-full flex items-center justify-center text-gray-400 italic"
-          >
+          <pre v-if="scriptText" class="bg-gray-50 rounded-lg p-4 whitespace-pre-line">{{ scriptText }}</pre>
+          <div v-else class="h-full flex items-center justify-center text-gray-400 italic">
             등록된 대본이 없습니다.
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 3. 버튼 영역 -->
+    <!-- 버튼 영역 -->
     <div class="px-4 py-3 flex justify-center gap-2 flex-wrap flex-shrink-0">
-      <button
-        @click="startPractice"
-        class="btn-primary flex items-center gap-1 px-4 py-2 text-sm"
-      >
-        <Play :size="20" />
-        연습 시작
-      </button>
 
-      <button
-        @click="toggleCamera"
-        :class="[
-          'px-4 py-2 text-sm rounded-lg font-semibold transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-1',
-          cameraOn
-            ? 'bg-gray-600 text-white hover:bg-gray-700'
-            : 'btn-outline'
-        ]"
-      >
-        <component :is="cameraOn ? VideoOff : Video" :size="20" />
-        {{ cameraOn ? '카메라 끄기' : '카메라 켜기' }}
-      </button>
+      <!-- 연습 전 -->
+      <template v-if="!isPracticing">
+        <button @click="startPractice" class="btn-primary px-4 py-2 flex items-center gap-1 text-sm">
+          <Play :size="20" />
+          연습 시작
+        </button>
 
-      <button
-        @click="finishPractice"
-        class="border-2 border-amber-500 text-amber-500 px-4 py-2 text-sm rounded-lg font-semibold hover:bg-amber-500 hover:text-white transition-all duration-300 flex items-center gap-1"
-      >
-        <Flag :size="20" />
-        연습 종료
-      </button>
+        <button
+          @click="toggleCamera"
+          :class="[
+            'px-4 py-2 text-sm rounded-lg font-semibold flex items-center gap-1',
+            cameraOn ? 'bg-gray-600 text-white' : 'btn-outline'
+          ]"
+        >
+          <component :is="cameraOn ? VideoOff : Video" :size="20" />
+          {{ cameraOn ? '카메라 끄기' : '카메라 켜기' }}
+        </button>
+      </template>
+
+      <!-- 연습 중 -->
+      <template v-else>
+        <button
+          @click="finishPractice"
+          class="border-2 border-amber-500 text-amber-500 px-4 py-2 rounded-lg flex items-center gap-1 text-sm hover:bg-amber-500 hover:text-white"
+        >
+          <Flag :size="20" />
+          연습 종료
+        </button>
+      </template>
 
       <button
         @click="exitRoom"
-        class="border-2 border-gray-400 text-gray-600 px-4 py-2 text-sm rounded-lg font-semibold hover:bg-gray-400 hover:text-white transition-all duration-300 flex items-center gap-1"
+        class="border-2 border-gray-400 text-gray-600 px-4 py-2 rounded-lg text-sm flex items-center gap-1 hover:bg-gray-400 hover:text-white"
       >
         <DoorOpen :size="20" />
         방 나가기
@@ -115,119 +107,200 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Drama, ScrollText, Play, Video, VideoOff, Flag, DoorOpen } from 'lucide-vue-next'
-import axios from 'axios'
-import { Client } from '@stomp/stompjs'
-import SockJS from 'sockjs-client'
+import { ref, onMounted, onUnmounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import {
+  Drama,
+  ScrollText,
+  Play,
+  Video,
+  VideoOff,
+  Flag,
+  DoorOpen,
+} from "lucide-vue-next";
+import axios from "axios";
+import { Client } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-const scriptText = ref('')
-const localStream = ref(null)
-const mainStream = ref(null)
-const mainParticipant = ref({ name: '상대방' })
-const participants = ref([])
-const connectionStatus = ref('연결 대기 중')
-const localVideo = ref(null)
-const remoteVideo = ref(null)
-const cameraOn = ref(false)
+/* 상태 */
+const scriptText = ref("");
+const localStream = ref(null);
+const remoteStream = ref(null);
 
-let stompClient = null
-let peerConnection = null
-const configuration = {
+const localVideo = ref(null);
+const remoteVideo = ref(null);
+
+const cameraOn = ref(false);
+const isPracticing = ref(false);
+
+const participants = ref([]);
+const connectionStatus = ref("연결 대기 중");
+
+/* peerConnection */
+let peer = null;
+
+const rtcConfig = {
   iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
-  ]
-}
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+  ],
+};
 
-const connectWebSocket = () => {
-  connectionStatus.value = '로컬 모드'
-  participants.value.push({ name: '나' })
-}
+/* STOMP WebSocket */
+let stompClient = null;
 
-onMounted(async () => {
-  connectWebSocket()
+/* 1) STOMP 연결 */
+const connectStomp = () => {
+  stompClient = new Client({
+    webSocketFactory: () => new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`),
+    onConnect: () => {
+      connectionStatus.value = "연결됨";
 
-  try {
-    const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`)
-    scriptText.value = res.data.script?.content || '대본이 없습니다.'
-  } catch (err) {
-    console.error('방 정보 조회 실패:', err)
-    alert('방 정보를 불러올 수 없습니다.')
-    router.push('/rooms')
-  }
-})
+      stompClient.subscribe(`/topic/room/${route.params.id}`, (msg) => {
+        const data = JSON.parse(msg.body);
 
-const toggleCamera = async () => {
-  if (!cameraOn.value) {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-      localStream.value = stream
-      setTimeout(() => {
-        if (localVideo.value) localVideo.value.srcObject = stream
-      }, 200)
-      cameraOn.value = true
-    } catch {
-      alert('카메라 권한을 허용해주세요.')
+        if (data.type === "offer") handleOffer(data.sdp);
+        if (data.type === "answer") handleAnswer(data.sdp);
+        if (data.type === "ice") handleIce(data.candidate);
+      });
+    },
+  });
+
+  stompClient.activate();
+};
+
+/* 2) PeerConnection 생성 */
+const createPeer = () => {
+  peer = new RTCPeerConnection(rtcConfig);
+
+  peer.onicecandidate = (e) => {
+    if (e.candidate) {
+      stompClient.publish({
+        destination: `/app/room/${route.params.id}/ice`,
+        body: JSON.stringify({ candidate: e.candidate }),
+      });
     }
-  } else {
-    if (localStream.value) {
-      localStream.value.getTracks().forEach((track) => track.stop())
-      localStream.value = null
-    }
-    if (localVideo.value) localVideo.value.srcObject = null
-    cameraOn.value = false
-  }
-}
+  };
 
-// ⭐ 연습 시작(백엔드 상태 변경 API 호출)
+  peer.ontrack = (e) => {
+    remoteStream.value = e.streams[0];
+    if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0];
+  };
+
+  if (localStream.value) {
+    localStream.value.getTracks().forEach((t) => {
+      peer.addTrack(t, localStream.value);
+    });
+  }
+};
+
+/* 3) Offer 생성 */
+const sendOffer = async () => {
+  const offer = await peer.createOffer();
+  await peer.setLocalDescription(offer);
+
+  stompClient.publish({
+    destination: `/app/room/${route.params.id}/offer`,
+    body: JSON.stringify({ sdp: offer }),
+  });
+};
+
+/* 4) Offer 수신 → Answer 생성 */
+const handleOffer = async (sdp) => {
+  await peer.setRemoteDescription(new RTCSessionDescription(sdp));
+  const answer = await peer.createAnswer();
+  await peer.setLocalDescription(answer);
+
+  stompClient.publish({
+    destination: `/app/room/${route.params.id}/answer`,
+    body: JSON.stringify({ sdp: answer }),
+  });
+};
+
+/* 5) Answer 수신 */
+const handleAnswer = async (sdp) => {
+  await peer.setRemoteDescription(new RTCSessionDescription(sdp));
+};
+
+/* 6) ICE 후보 수신 */
+const handleIce = async (candidate) => {
+  await peer.addIceCandidate(new RTCIceCandidate(candidate));
+};
+
+/* 카메라 켜기 */
+const enableCamera = async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: true,
+  });
+
+  localStream.value = stream;
+  cameraOn.value = true;
+
+  setTimeout(() => {
+    if (localVideo.value) localVideo.value.srcObject = stream;
+  }, 200);
+};
+
+/* ⭐ 연습 시작 */
 const startPractice = async () => {
-  console.log('=== 연습 시작 ===')
-  try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`, {
-      status: 'active',
-    })
-    console.log('연습 시작 성공')
-    alert('연습이 시작되었습니다!')
-  } catch (err) {
-    console.error('Start practice error:', err)
-    alert('연습 시작 실패')
-  }
-}
+  await axios.put(
+    `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
+    { status: "active" }
+  );
 
-// ⭐ 연습 종료
+  await enableCamera();
+
+  isPracticing.value = true;
+
+  createPeer();
+  sendOffer();
+};
+
+/* ⭐ 연습 종료 */
 const finishPractice = async () => {
-  console.log('=== 연습 종료 ===')
-  try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`, {
-      status: 'closed',
-    })
-    console.log('연습 종료 성공')
-    alert('연습이 종료되었습니다.')
-  } catch (err) {
-    console.error('Finish practice error:', err)
-    alert('연습 종료 실패')
-  }
-}
+  await axios.put(
+    `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
+    { status: "closed" }
+  );
 
-const exitRoom = () => {
-  if (confirm('정말 방을 나가시겠습니까?')) {
-    if (localStream.value) localStream.value.getTracks().forEach(track => track.stop())
-    if (peerConnection) peerConnection.close()
-    if (stompClient) stompClient.deactivate()
-    router.push('/rooms')
+  if (localStream.value) {
+    localStream.value.getTracks().forEach((t) => t.stop());
   }
-}
+
+  isPracticing.value = false;
+  cameraOn.value = false;
+
+  if (peer) peer.close();
+};
+
+/* 방 나가기 */
+const exitRoom = () => {
+  if (confirm("정말 나가시겠습니까?")) {
+    if (localStream.value) {
+      localStream.value.getTracks().forEach((t) => t.stop());
+    }
+    if (peer) peer.close();
+    router.push("/rooms");
+  }
+};
+
+/* 컴포넌트 mount 시 */
+onMounted(async () => {
+  connectStomp();
+
+  const res = await axios.get(
+    `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`
+  );
+  scriptText.value = res.data.script?.content || "대본이 없습니다.";
+});
 
 onUnmounted(() => {
-  if (localStream.value) {
-    localStream.value.getTracks().forEach(track => track.stop())
-  }
-  if (peerConnection) peerConnection.close()
-  if (stompClient) stompClient.deactivate()
-})
+  if (peer) peer.close();
+  if (localStream.value)
+    localStream.value.getTracks().forEach((t) => t.stop());
+});
 </script>
