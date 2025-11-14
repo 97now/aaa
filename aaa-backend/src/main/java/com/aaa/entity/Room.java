@@ -26,7 +26,7 @@ public class Room {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "password"})
     private User host;
 
-    @Column(nullable = false)
+    @Column
     private String status = "waiting"; // waiting / active / closed
 
     // 기본 생성자
