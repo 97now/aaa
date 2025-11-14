@@ -53,12 +53,21 @@
           <!-- ✅ 상세 페이지 이동 (id 기반) -->
           <div class="mt-6 flex justify-end">
             <router-link
+              v-if="room.status === 'waiting'"
               :to="`/rooms/${room.id}`"
               class="bg-red-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-800 transition shadow-md flex items-center gap-2"
             >
               <LogIn :size="18" />
               입장
             </router-link>
+            <button
+              v-else
+              disabled
+              class="bg-gray-400 text-white px-5 py-2 rounded-lg font-semibold cursor-not-allowed flex items-center gap-2"
+            >
+              <LogIn :size="18" />
+              {{ room.status === 'active' ? '진행 중' : '종료됨' }}
+            </button>
           </div>
         </div>
       </div>

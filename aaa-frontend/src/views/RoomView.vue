@@ -67,10 +67,20 @@
 
       <!-- 연습 전 -->
       <template v-if="!isPracticing">
-        <button @click="startPractice" class="btn-primary px-4 py-2 flex items-center gap-1 text-sm">
+        <!-- Host만 연습 시작 버튼 보임 -->
+        <button 
+          v-if="isHost" 
+          @click="startPractice" 
+          class="btn-primary px-4 py-2 flex items-center gap-1 text-sm"
+        >
           <Play :size="20" />
           연습 시작
         </button>
+
+        <!-- Guest는 대기 메시지 -->
+        <div v-else class="text-gray-600 text-sm px-4 py-2">
+          호스트가 연습을 시작할 때까지 대기해주세요...
+        </div>
 
         <button
           @click="toggleCamera"
@@ -107,7 +117,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   Drama,
@@ -126,6 +136,8 @@ const route = useRoute();
 const router = useRouter();
 
 /* 상태 */
+const roomData = ref(null);
+const currentUser = ref(null);
 const scriptText = ref("");
 const localStream = ref(null);
 const remoteStream = ref(null);
@@ -138,6 +150,12 @@ const isPracticing = ref(false);
 
 const participants = ref([]);
 const connectionStatus = ref("연결 대기 중");
+
+/* Host 여부 판단 */
+const isHost = computed(() => {
+  return roomData.value && currentUser.value && 
+         roomData.value.host.id === currentUser.value.id;
+});
 
 /* peerConnection */
 let peer = null;
@@ -154,18 +172,26 @@ let stompClient = null;
 
 /* 1) STOMP 연결 */
 const connectStomp = () => {
+  const wsUrl = import.meta.env.VITE_API_BASE_URL.replace('https://', 'https://').replace('http://', 'http://');
   stompClient = new Client({
-    webSocketFactory: () => new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`),
+    webSocketFactory: () => new SockJS(`${wsUrl}/ws`),
     onConnect: () => {
       connectionStatus.value = "연결됨";
+      console.log('✅ WebSocket 연결 성공');
 
       stompClient.subscribe(`/topic/room/${route.params.id}`, (msg) => {
         const data = JSON.parse(msg.body);
+        console.log('📩 수신:', data.type, isHost.value ? '(Host)' : '(Guest)');
 
-        if (data.type === "offer") handleOffer(data.sdp);
-        if (data.type === "answer") handleAnswer(data.sdp);
+        if (data.type === "offer" && !isHost.value) handleOffer(data.sdp);
+        if (data.type === "answer" && isHost.value) handleAnswer(data.sdp);
         if (data.type === "ice") handleIce(data.candidate);
+        if (data.type === "start" && !isHost.value) handleHostStarted();
       });
+    },
+    onStompError: (frame) => {
+      console.error('❌ STOMP 오류:', frame);
+      connectionStatus.value = "연결 실패";
     },
   });
 
@@ -174,10 +200,16 @@ const connectStomp = () => {
 
 /* 2) PeerConnection 생성 */
 const createPeer = () => {
+  if (peer) {
+    peer.close();
+  }
+
   peer = new RTCPeerConnection(rtcConfig);
+  console.log('🔗 PeerConnection 생성');
 
   peer.onicecandidate = (e) => {
     if (e.candidate) {
+      console.log('🧊 ICE Candidate 전송');
       stompClient.publish({
         destination: `/app/room/${route.params.id}/ice`,
         body: JSON.stringify({ candidate: e.candidate }),
@@ -186,19 +218,36 @@ const createPeer = () => {
   };
 
   peer.ontrack = (e) => {
+    console.log('📹 원격 스트림 수신');
     remoteStream.value = e.streams[0];
     if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0];
+  };
+
+  peer.onconnectionstatechange = () => {
+    console.log('🔄 연결 상태:', peer.connectionState);
+    if (peer.connectionState === 'connected') {
+      connectionStatus.value = '연결됨';
+    } else if (peer.connectionState === 'failed') {
+      connectionStatus.value = '연결 실패';
+    }
   };
 
   if (localStream.value) {
     localStream.value.getTracks().forEach((t) => {
       peer.addTrack(t, localStream.value);
     });
+    console.log('🎥 로컬 트랙 추가 완료');
   }
 };
 
-/* 3) Offer 생성 */
+/* 3) Offer 생성 (Host만) */
 const sendOffer = async () => {
+  if (!isHost.value) {
+    console.log('⏸️ Guest는 Offer를 보내지 않음');
+    return;
+  }
+
+  console.log('📤 Offer 생성 및 전송 (Host)');
   const offer = await peer.createOffer();
   await peer.setLocalDescription(offer);
 
@@ -208,8 +257,21 @@ const sendOffer = async () => {
   });
 };
 
-/* 4) Offer 수신 → Answer 생성 */
+/* 4) Offer 수신 → Answer 생성 (Guest만) */
 const handleOffer = async (sdp) => {
+  if (isHost.value) return;
+
+  console.log('📥 Offer 수신 → Answer 생성 (Guest)');
+  
+  // Guest가 아직 PeerConnection을 생성하지 않았다면 생성
+  if (!peer) {
+    console.log('🔗 Guest: PeerConnection 생성');
+    await enableCamera();
+    await new Promise(resolve => setTimeout(resolve, 500));
+    createPeer();
+    isPracticing.value = true;
+  }
+  
   await peer.setRemoteDescription(new RTCSessionDescription(sdp));
   const answer = await peer.createAnswer();
   await peer.setLocalDescription(answer);
@@ -220,51 +282,104 @@ const handleOffer = async (sdp) => {
   });
 };
 
-/* 5) Answer 수신 */
+/* Host 시작 알림 처리 (Guest용) */
+const handleHostStarted = async () => {
+  console.log('👑 Host가 연습을 시작했습니다');
+};
+
+/* 5) Answer 수신 (Host만) */
 const handleAnswer = async (sdp) => {
+  if (!isHost.value) return;
+
+  console.log('📥 Answer 수신 (Host)');
   await peer.setRemoteDescription(new RTCSessionDescription(sdp));
 };
 
 /* 6) ICE 후보 수신 */
 const handleIce = async (candidate) => {
-  await peer.addIceCandidate(new RTCIceCandidate(candidate));
+  if (peer && peer.remoteDescription) {
+    await peer.addIceCandidate(new RTCIceCandidate(candidate));
+  }
 };
 
 /* 카메라 켜기 */
 const enableCamera = async () => {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: true,
-    audio: true,
-  });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true,
+    });
 
-  localStream.value = stream;
-  cameraOn.value = true;
+    localStream.value = stream;
+    cameraOn.value = true;
+    console.log('📷 카메라 활성화 완료');
 
-  setTimeout(() => {
-    if (localVideo.value) localVideo.value.srcObject = stream;
-  }, 200);
+    setTimeout(() => {
+      if (localVideo.value) localVideo.value.srcObject = stream;
+    }, 100);
+  } catch (err) {
+    console.error('❌ 카메라 권한 오류:', err);
+    alert('카메라/마이크 권한이 필요합니다.');
+    throw err;
+  }
 };
 
-/* ⭐ 연습 시작 */
+/* 카메라 토글 */
+const toggleCamera = async () => {
+  if (cameraOn.value) {
+    localStream.value?.getTracks().forEach(t => t.stop());
+    localStream.value = null;
+    cameraOn.value = false;
+  } else {
+    await enableCamera();
+  }
+};
+
+/* ⭐ 연습 시작 (Host만 호출) */
 const startPractice = async () => {
-  await axios.put(
-    `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
-    { status: "active" }
-  );
+  if (!isHost.value) {
+    alert('Host만 연습을 시작할 수 있습니다.');
+    return;
+  }
 
-  await enableCamera();
+  try {
+    console.log('🎬 연습 시작 (Host)');
 
-  isPracticing.value = true;
+    await axios.put(
+      `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
+      { status: "active" }
+    );
 
-  createPeer();
-  sendOffer();
+    // Guest에게 시작 알림
+    stompClient.publish({
+      destination: `/app/room/${route.params.id}/start`,
+      body: JSON.stringify({ type: 'start' }),
+    });
+
+    await enableCamera();
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    createPeer();
+    isPracticing.value = true;
+
+    console.log('👑 Host: Offer 전송');
+    await sendOffer();
+  } catch (err) {
+    console.error('❌ 연습 시작 실패:', err);
+    alert('연습 시작에 실패했습니다.');
+  }
 };
 
 /* ⭐ 연습 종료 */
 const finishPractice = async () => {
+  if (!isHost.value) {
+    alert('Host만 연습을 종료할 수 있습니다.');
+    return;
+  }
+
   await axios.put(
     `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
-    { status: "closed" }
+    { status: "waiting" }
   );
 
   if (localStream.value) {
@@ -273,8 +388,10 @@ const finishPractice = async () => {
 
   isPracticing.value = false;
   cameraOn.value = false;
+  remoteStream.value = null;
 
   if (peer) peer.close();
+  peer = null;
 };
 
 /* 방 나가기 */
@@ -290,17 +407,46 @@ const exitRoom = () => {
 
 /* 컴포넌트 mount 시 */
 onMounted(async () => {
-  connectStomp();
+  // 현재 사용자 정보 가져오기
+  const userStr = localStorage.getItem('user');
+  if (!userStr) {
+    alert('로그인이 필요합니다.');
+    router.push('/login');
+    return;
+  }
+  currentUser.value = JSON.parse(userStr);
+  console.log('👤 현재 사용자:', currentUser.value);
 
-  const res = await axios.get(
-    `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`
-  );
-  scriptText.value = res.data.script?.content || "대본이 없습니다.";
+  // 방 정보 가져오기
+  try {
+    const res = await axios.get(
+      `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`
+    );
+    roomData.value = res.data;
+    scriptText.value = res.data.script?.content || "대본이 없습니다.";
+    console.log('🏠 방 정보:', roomData.value);
+    console.log('👑 Host 여부:', isHost.value);
+
+    // 이미 active 상태면 입장 불가
+    if (res.data.status === 'active' || res.data.status === 'closed') {
+      alert('이미 진행 중이거나 종료된 방입니다.');
+      router.push('/rooms');
+      return;
+    }
+  } catch (err) {
+    console.error('❌ 방 정보 로드 실패:', err);
+    alert('방 정보를 불러올 수 없습니다.');
+    router.push('/rooms');
+    return;
+  }
+
+  connectStomp();
 });
 
 onUnmounted(() => {
+  console.log('🔌 컴포넌트 언마운트');
   if (peer) peer.close();
-  if (localStream.value)
-    localStream.value.getTracks().forEach((t) => t.stop());
+  if (localStream.value) localStream.value.getTracks().forEach((t) => t.stop());
+  if (stompClient) stompClient.deactivate();
 });
 </script>
