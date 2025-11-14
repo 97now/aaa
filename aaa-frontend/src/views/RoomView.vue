@@ -149,44 +149,11 @@ const configuration = {
   ]
 }
 
-// WebSocket 연결
+// WebSocket 연결 (임시 비활성화)
 const connectWebSocket = () => {
-  try {
-    const socket = new SockJS(`${import.meta.env.VITE_API_BASE_URL}/ws`)
-    stompClient = new Client({
-      webSocketFactory: () => socket,
-      reconnectDelay: 5000,
-      onConnect: () => {
-        console.log('WebSocket 연결 성공')
-        connectionStatus.value = '연결됨'
-        
-        // WebRTC 시그널링 구독
-        stompClient.subscribe(`/topic/room/${route.params.id}`, async (message) => {
-          const data = JSON.parse(message.body)
-          console.log('시그널 수신:', data.type)
-          
-          if (data.type === 'offer') {
-            await handleOffer(data)
-          } else if (data.type === 'answer') {
-            await handleAnswer(data)
-          } else if (data.type === 'ice') {
-            await handleIce(data)
-          }
-        })
-        
-        participants.value.push({ name: '나' })
-      },
-      onStompError: (frame) => {
-        console.error('STOMP 에러:', frame)
-        connectionStatus.value = '연결 실패'
-      }
-    })
-    
-    stompClient.activate()
-  } catch (err) {
-    console.error('WebSocket 연결 실패:', err)
-    connectionStatus.value = '연결 실패'
-  }
+  // WebRTC 기능 임시 비활성화
+  connectionStatus.value = '로컬 모드'
+  participants.value.push({ name: '나' })
 }
 
 // WebRTC Offer 생성 및 전송
@@ -277,24 +244,14 @@ const handleIce = async (data) => {
 // 🎬 방 정보 및 대본 로드
 onMounted(async () => {
   connectWebSocket()
-  console.log('=== 방 상세 조회 ===')
-  console.log('API URL:', import.meta.env.VITE_API_BASE_URL)
-  console.log('Room ID:', route.params.id)
   
   try {
     const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`)
-    console.log('Room response:', res.data)
-    scriptText.value = res.data.script_content
+    scriptText.value = res.data.script?.content || '대본이 없습니다.'
   } catch (err) {
-    console.error('Fetch room error:', err)
-    scriptText.value = `[지준]
-정말 괜찮은 거 맞아? 얼굴이 안 좋아 보여.
-
-[서연]
-괜찮아, 그냥 좀 피곤해서 그래. 어젯밤에 잠을 잘 못 잤거든.
-
-[지준]
-무슨 일 있었어? 나한테 말해봐. 내가 들어줄게.`
+    console.error('방 정보 조회 실패:', err)
+    alert('방 정보를 불러올 수 없습니다.')
+    router.push('/rooms')
   }
 })
 
@@ -309,10 +266,7 @@ const toggleCamera = async () => {
       }, 200)
       cameraOn.value = true
       
-      // WebRTC Offer 생성 (첫 번째 참가자)
-      if (stompClient && stompClient.connected) {
-        setTimeout(() => createOffer(), 1000)
-      }
+      // WebRTC 임시 비활성화
     } catch {
       alert('카메라 권한을 허용해주세요.')
     }
