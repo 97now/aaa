@@ -32,6 +32,9 @@ public class Room {
     @Column(name = "current_count")
     private Integer currentCount = 0;
 
+    @Column(name = "participant_count")
+    private Integer participantCount = 0;
+
     // 기본 생성자
     public Room() {}
 
@@ -46,4 +49,6 @@ public class Room {
     public void setStatus(String status) { this.status = status; }
     public Integer getCurrentCount() { return currentCount; }
     public void setCurrentCount(Integer currentCount) { this.currentCount = currentCount; }
+    public Integer getParticipantCount() { return participantCount; }
+    public void setParticipantCount(Integer participantCount) { this.participantCount = participantCount; }
 }
