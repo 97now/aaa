@@ -1,4 +1,3 @@
-RoomView.vue
 <template>
   <div class="bg-cream flex flex-col h-screen overflow-hidden">
     <!-- 1. 제목 영역 -->
@@ -23,7 +22,6 @@ RoomView.vue
       <div
         class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
       >
-        <!-- 상대방 영상 -->
         <video
           v-if="mainStream"
           ref="remoteVideo"
@@ -36,7 +34,6 @@ RoomView.vue
           <p class="text-lg">{{ mainParticipant.name || '상대방 대기 중' }}</p>
         </div>
 
-        <!-- 🔹 내 카메라 미리보기 -->
         <div
           class="absolute bottom-6 right-6 w-48 h-36 bg-gray-900/90 border border-white/50 rounded-lg shadow-lg overflow-hidden flex items-center justify-center"
         >
@@ -105,6 +102,7 @@ RoomView.vue
         <Flag :size="20" />
         연습 종료
       </button>
+
       <button
         @click="exitRoom"
         class="border-2 border-gray-400 text-gray-600 px-4 py-2 text-sm rounded-lg font-semibold hover:bg-gray-400 hover:text-white transition-all duration-300 flex items-center gap-1"
@@ -127,7 +125,6 @@ import SockJS from 'sockjs-client'
 const route = useRoute()
 const router = useRouter()
 
-// 상태 관리
 const scriptText = ref('')
 const localStream = ref(null)
 const mainStream = ref(null)
@@ -138,7 +135,6 @@ const localVideo = ref(null)
 const remoteVideo = ref(null)
 const cameraOn = ref(false)
 
-// WebRTC
 let stompClient = null
 let peerConnection = null
 const configuration = {
@@ -148,102 +144,14 @@ const configuration = {
   ]
 }
 
-// WebSocket 연결 (임시 비활성화)
 const connectWebSocket = () => {
-  // WebRTC 기능 임시 비활성화
   connectionStatus.value = '로컬 모드'
   participants.value.push({ name: '나' })
 }
 
-// WebRTC Offer 생성 및 전송
-const createOffer = async () => {
-  if (!peerConnection) {
-    peerConnection = new RTCPeerConnection(configuration)
-    
-    peerConnection.onicecandidate = (e) => {
-      if (e.candidate && stompClient) {
-        stompClient.publish({
-          destination: `/app/room/${route.params.id}/ice`,
-          body: JSON.stringify({ candidate: e.candidate })
-        })
-      }
-    }
-    
-    peerConnection.ontrack = (e) => {
-      mainStream.value = e.streams[0]
-      if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0]
-    }
-    
-    if (localStream.value) {
-      localStream.value.getTracks().forEach(track => {
-        peerConnection.addTrack(track, localStream.value)
-      })
-    }
-  }
-  
-  const offer = await peerConnection.createOffer()
-  await peerConnection.setLocalDescription(offer)
-  
-  stompClient.publish({
-    destination: `/app/room/${route.params.id}/offer`,
-    body: JSON.stringify({ sdp: offer })
-  })
-}
-
-// Offer 처리
-const handleOffer = async (data) => {
-  if (!peerConnection) {
-    peerConnection = new RTCPeerConnection(configuration)
-    
-    peerConnection.onicecandidate = (e) => {
-      if (e.candidate && stompClient) {
-        stompClient.publish({
-          destination: `/app/room/${route.params.id}/ice`,
-          body: JSON.stringify({ candidate: e.candidate })
-        })
-      }
-    }
-    
-    peerConnection.ontrack = (e) => {
-      mainStream.value = e.streams[0]
-      if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0]
-    }
-    
-    if (localStream.value) {
-      localStream.value.getTracks().forEach(track => {
-        peerConnection.addTrack(track, localStream.value)
-      })
-    }
-  }
-  
-  await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp))
-  const answer = await peerConnection.createAnswer()
-  await peerConnection.setLocalDescription(answer)
-  
-  stompClient.publish({
-    destination: `/app/room/${route.params.id}/answer`,
-    body: JSON.stringify({ sdp: answer })
-  })
-}
-
-// Answer 처리
-const handleAnswer = async (data) => {
-  if (peerConnection) {
-    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp))
-  }
-}
-
-// ICE Candidate 처리
-const handleIce = async (data) => {
-  if (peerConnection && data.candidate) {
-    await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate))
-  }
-}
-
-// 🎬 방 정보 및 대본 로드
 onMounted(async () => {
   connectWebSocket()
-  
+
   try {
     const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`)
     scriptText.value = res.data.script?.content || '대본이 없습니다.'
@@ -254,7 +162,6 @@ onMounted(async () => {
   }
 })
 
-// 🎥 카메라 토글
 const toggleCamera = async () => {
   if (!cameraOn.value) {
     try {
@@ -264,8 +171,6 @@ const toggleCamera = async () => {
         if (localVideo.value) localVideo.value.srcObject = stream
       }, 200)
       cameraOn.value = true
-      
-      // WebRTC 임시 비활성화
     } catch {
       alert('카메라 권한을 허용해주세요.')
     }
@@ -279,12 +184,12 @@ const toggleCamera = async () => {
   }
 }
 
-// 🎬 연습 시작
+// ⭐ 연습 시작(백엔드 상태 변경 API 호출)
 const startPractice = async () => {
   console.log('=== 연습 시작 ===')
   try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`, {
-      status: 'ONGOING',
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`, {
+      status: 'active',
     })
     console.log('연습 시작 성공')
     alert('연습이 시작되었습니다!')
@@ -294,12 +199,12 @@ const startPractice = async () => {
   }
 }
 
-// 🏁 연습 종료
+// ⭐ 연습 종료
 const finishPractice = async () => {
   console.log('=== 연습 종료 ===')
   try {
-    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}`, {
-      status: 'FINISHED',
+    await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`, {
+      status: 'closed',
     })
     console.log('연습 종료 성공')
     alert('연습이 종료되었습니다.')
@@ -309,12 +214,9 @@ const finishPractice = async () => {
   }
 }
 
-// 🚪 방 나가기
 const exitRoom = () => {
   if (confirm('정말 방을 나가시겠습니까?')) {
-    if (localStream.value) {
-      localStream.value.getTracks().forEach(track => track.stop())
-    }
+    if (localStream.value) localStream.value.getTracks().forEach(track => track.stop())
     if (peerConnection) peerConnection.close()
     if (stompClient) stompClient.deactivate()
     router.push('/rooms')
