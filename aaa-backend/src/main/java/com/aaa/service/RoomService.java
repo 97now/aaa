@@ -46,4 +46,13 @@ public class RoomService {
         return roomRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
     }
+
+    // ⭐ WebRTC 방 상태 변경
+    public Room updateRoomStatus(Long id, String status) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
+
+        room.setStatus(status); // waiting / active / closed
+        return roomRepository.save(room);
+    }
 }

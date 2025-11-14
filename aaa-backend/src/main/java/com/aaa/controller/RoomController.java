@@ -1,6 +1,7 @@
 package com.aaa.controller;
 
 import com.aaa.entity.Room;
+import com.aaa.dto.RoomStatusRequest;
 import com.aaa.service.RoomService;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,5 +34,14 @@ public class RoomController {
     @GetMapping("/{id}")
     public Room getRoomById(@PathVariable Long id) {
         return roomService.getRoomById(id);
+    }
+
+    // ⭐ 방 상태 변경 (waiting → active → closed)
+    @PutMapping("/{id}/status")
+    public Room updateRoomStatus(
+            @PathVariable Long id,
+            @RequestBody RoomStatusRequest request
+    ) {
+        return roomService.updateRoomStatus(id, request.status());
     }
 }
