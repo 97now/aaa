@@ -29,6 +29,9 @@ public class Room {
     @Column
     private String status = "waiting"; // waiting / active / closed
 
+    @Column(name = "current_count")
+    private Integer currentCount = 0;
+
     // 기본 생성자
     public Room() {}
 
@@ -41,4 +44,6 @@ public class Room {
     public void setHost(User host) { this.host = host; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Integer getCurrentCount() { return currentCount; }
+    public void setCurrentCount(Integer currentCount) { this.currentCount = currentCount; }
 }
