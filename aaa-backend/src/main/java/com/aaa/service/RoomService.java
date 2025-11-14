@@ -25,15 +25,26 @@ public class RoomService {
 
     // 방 생성
     public Room createRoom(Long scriptId, Long hostId) {
+        System.out.println("🏠 방 생성 요청: scriptId=" + scriptId + ", hostId=" + hostId);
+        
         Script script = scriptRepository.findById(scriptId)
-                .orElseThrow(() -> new RuntimeException("대본을 찾을 수 없습니다."));
+                .orElseThrow(() -> {
+                    System.err.println("❌ 대본을 찾을 수 없습니다: scriptId=" + scriptId);
+                    return new RuntimeException("대본을 찾을 수 없습니다. (ID: " + scriptId + ")");
+                });
+        
         User host = userRepository.findById(hostId)
-                .orElseThrow(() -> new RuntimeException("호스트 유저를 찾을 수 없습니다."));
+                .orElseThrow(() -> {
+                    System.err.println("❌ 호스트 유저를 찾을 수 없습니다: hostId=" + hostId);
+                    return new RuntimeException("호스트 유저를 찾을 수 없습니다. (ID: " + hostId + ")");
+                });
 
         Room room = new Room();
         room.setScript(script);
         room.setHost(host);
-        return roomRepository.save(room);
+        Room savedRoom = roomRepository.save(room);
+        System.out.println("✅ 방 생성 완료: roomId=" + savedRoom.getId());
+        return savedRoom;
     }
 
     // 전체 방 목록 조회

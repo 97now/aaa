@@ -57,10 +57,20 @@ import axios from 'axios'
 const router = useRouter()
 const selectedScriptId = ref('')
 const scripts = ref([])
-const user = JSON.parse(localStorage.getItem('user'))
+
+const user = ref(null)
 
 // ✅ script 목록을 불러와서 선택 가능하게
 onMounted(async () => {
+  // 로그인 체크
+  const userStr = localStorage.getItem('user')
+  if (!userStr) {
+    alert('로그인이 필요합니다.')
+    router.push('/login')
+    return
+  }
+  user.value = JSON.parse(userStr)
+
   try {
     const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/scripts`)
     scripts.value = res.data || []
@@ -71,21 +81,35 @@ onMounted(async () => {
 
 // ✅ 실제 백엔드에 연결되는 방 생성 요청
 const createRoom = async () => {
+  if (!user.value) {
+    alert('로그인이 필요합니다.')
+    router.push('/login')
+    return
+  }
+
+  if (!selectedScriptId.value) {
+    alert('대본을 선택해주세요.')
+    return
+  }
+
   try {
+    console.log('방 생성 요청:', { scriptId: selectedScriptId.value, hostId: user.value.id })
     const res = await axios.post(
       `${import.meta.env.VITE_API_BASE_URL}/api/rooms`,
       null,
       {
         params: {
           scriptId: selectedScriptId.value,
-          hostId: user.id,
+          hostId: user.value.id,
         },
       }
     )
+    console.log('방 생성 성공:', res.data)
     router.push(`/rooms/${res.data.id}`)
   } catch (err) {
     console.error('방 생성 실패:', err)
-    alert('방 생성 실패: ' + (err.response?.data?.message || '로그인이 필요합니다.'))
+    console.error('에러 상세:', err.response?.data)
+    alert('방 생성 실패: ' + (err.response?.data || '서버 오류가 발생했습니다.'))
   }
 }
 
