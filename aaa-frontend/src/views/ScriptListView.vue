@@ -220,7 +220,7 @@ const handleCreate = async () => {
 
   isGenerating.value = true
   try {
-    const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/ai/generate`, {
+    const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/ai/script`, {
       userId: 1,
       genre: genreOptions.value.find(g => g.id === form.value.genres[0])?.nameEn || 'drama',
       situation: form.value.situation,
