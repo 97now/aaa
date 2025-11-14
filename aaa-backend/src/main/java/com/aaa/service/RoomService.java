@@ -40,4 +40,10 @@ public class RoomService {
     public List<Room> getAllRooms() {
         return roomRepository.findAll();
     }
+
+    // 방 상세 조회
+    public Room getRoomById(Long id) {
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("방을 찾을 수 없습니다."));
+    }
 }
