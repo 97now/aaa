@@ -41,7 +41,6 @@
     <div v-if="generatedScript" class="card mt-8">
       <h2 class="text-2xl font-bold mb-4">생성된 대본</h2>
       <h3 class="text-xl font-bold mb-2">{{ generatedScript.title }}</h3>
-      <p class="text-gray-600 mb-4">{{ generatedScript.summary }}</p>
       <p class="whitespace-pre-line">{{ generatedScript.content }}</p>
       
       <button class="btn-primary mt-6">DB에 저장</button>

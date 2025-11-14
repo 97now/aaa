@@ -1,8 +1,8 @@
 RoomView.vue
 <template>
-  <div class="bg-cream flex flex-col px-4" style="height: calc(100vh - 80px);">
-    <!-- 1. 제목 영역 (5%) -->
-    <div class="py-2 flex justify-between items-center">
+  <div class="bg-cream flex flex-col h-screen overflow-hidden">
+    <!-- 1. 제목 영역 -->
+    <div class="px-4 py-2 flex justify-between items-center flex-shrink-0">
       <h1 class="text-lg font-bold flex items-center gap-2 text-dark">
         <Drama :size="20" />
         <span>연기 연습실</span>
@@ -17,8 +17,8 @@ RoomView.vue
       </div>
     </div>
 
-    <!-- 2. 메인 레이아웃 (80%) -->
-    <div class="flex-1 w-full max-w-7xl mx-auto flex flex-col md:flex-row gap-3">
+    <!-- 2. 메인 레이아웃 -->
+    <div class="flex-1 px-4 flex gap-3 overflow-hidden">
       <!-- 🎥 왼쪽: 비디오 영역 -->
       <div
         class="flex-1 bg-[#1E1F24] rounded-2xl shadow-lg relative overflow-hidden flex items-center justify-center"
@@ -53,31 +53,30 @@ RoomView.vue
       </div>
 
       <!-- 📜 오른쪽: 대본 영역 -->
-      <div
-        class="w-full md:w-[30%] bg-white rounded-xl shadow-lg p-3 flex flex-col"
-      >
-        <h2 class="text-base font-semibold mb-2 flex items-center gap-2 text-dark">
+      <div class="w-[30%] bg-white rounded-xl shadow-lg p-3 flex flex-col overflow-hidden">
+        <h2 class="text-base font-semibold mb-2 flex items-center gap-2 text-dark flex-shrink-0">
           <ScrollText :size="20" />
           <span>대본</span>
         </h2>
-
-        <div
-          v-if="scriptText"
-          class="flex-1 bg-gray-50 rounded-lg p-4 overflow-y-auto shadow-inner whitespace-pre-line leading-relaxed text-gray-800"
-        >
-          {{ scriptText }}
-        </div>
-        <div
-          v-else
-          class="flex-1 flex items-center justify-center text-gray-400 italic"
-        >
-          등록된 대본이 없습니다.
+        <div class="flex-1 overflow-y-auto">
+          <div
+            v-if="scriptText"
+            class="bg-gray-50 rounded-lg p-4 shadow-inner whitespace-pre-line leading-relaxed text-gray-800"
+          >
+            {{ scriptText }}
+          </div>
+          <div
+            v-else
+            class="h-full flex items-center justify-center text-gray-400 italic"
+          >
+            등록된 대본이 없습니다.
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 3. 버튼 영역 (15%) -->
-    <div class="py-3 flex justify-center gap-2 flex-wrap">
+    <!-- 3. 버튼 영역 -->
+    <div class="px-4 py-3 flex justify-center gap-2 flex-wrap flex-shrink-0">
       <button
         @click="startPractice"
         class="btn-primary flex items-center gap-1 px-4 py-2 text-sm"

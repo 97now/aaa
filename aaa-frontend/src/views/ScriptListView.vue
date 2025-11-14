@@ -22,7 +22,6 @@
     <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <div v-for="script in scripts" :key="script.id" class="card">
         <h2 class="text-lg font-semibold text-gray-800 mb-2">{{ script.title }}</h2>
-        <p class="text-gray-600 text-sm mb-6 line-clamp-2">{{ script.summary }}</p>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1 text-red-600 text-sm">
             <Heart :size="16" :fill="'currentColor'" />
