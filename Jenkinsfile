@@ -61,6 +61,9 @@ pipeline {
             echo "Starting containers..."
             docker compose up -d
 
+            echo "Restarting Nginx to apply config changes..."
+            docker restart aaa-nginx || true
+
             echo "✅ Deployment completed successfully."
           '''
         }
@@ -69,8 +72,14 @@ pipeline {
   }
 
   post {
+    always {
+      echo '📊 Container Status:'
+      sh 'docker ps -a | grep aaa || true'
+    }
     failure {
       echo '❌ Build or deploy failed. Please check logs.'
+      sh 'docker logs aaa-backend --tail 50 || true'
+      sh 'docker logs aaa-nginx --tail 50 || true'
     }
     success {
       echo '🎉 Successfully deployed AI Acting Studio!'

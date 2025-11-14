@@ -172,7 +172,9 @@ let stompClient = null;
 
 /* 1) STOMP 연결 */
 const connectStomp = () => {
-  const wsUrl = import.meta.env.VITE_API_BASE_URL.replace('https://', 'https://').replace('http://', 'http://');
+  const wsUrl = import.meta.env.VITE_API_BASE_URL;
+  console.log('🔌 WebSocket URL:', `${wsUrl}/ws`);
+  
   stompClient = new Client({
     webSocketFactory: () => new SockJS(`${wsUrl}/ws`),
     onConnect: () => {
