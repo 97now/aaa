@@ -61,8 +61,13 @@ pipeline {
             echo "Starting containers..."
             docker compose up -d
 
-            echo "Restarting Nginx to apply config changes..."
-            docker restart aaa-nginx || true
+            echo "Waiting for containers to be ready..."
+            sleep 5
+
+            echo "Force restarting Nginx to apply config changes..."
+            docker stop aaa-nginx || true
+            docker rm aaa-nginx || true
+            docker compose up -d nginx
 
             echo "✅ Deployment completed successfully."
           '''
@@ -75,6 +80,8 @@ pipeline {
     always {
       echo '📊 Container Status:'
       sh 'docker ps -a | grep aaa || true'
+      echo '🔍 Nginx Config Test:'
+      sh 'docker exec aaa-nginx nginx -t || true'
     }
     failure {
       echo '❌ Build or deploy failed. Please check logs.'
