@@ -21,7 +21,16 @@ public class RoomController {
     // 방 생성
     @PostMapping
     public Room createRoom(@RequestParam Long scriptId, @RequestParam Long hostId) {
-        return roomService.createRoom(scriptId, hostId);
+        try {
+            System.out.println("🏠 방 생성 요청: scriptId=" + scriptId + ", hostId=" + hostId);
+            Room room = roomService.createRoom(scriptId, hostId);
+            System.out.println("✅ 방 생성 성공: roomId=" + room.getId());
+            return room;
+        } catch (Exception e) {
+            System.err.println("❌ 방 생성 실패: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     // 방 목록 조회
