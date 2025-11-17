@@ -225,12 +225,28 @@ const createPeer = () => {
 
   peer.ontrack = (e) => {
     console.log("📹 상대방 트랙 수신:", e.track.kind);
+    console.log("🎞️ Stream:", e.streams[0]);
+    
     remoteStream.value = e.streams[0];
-    if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0];
+    
+    // 비디오 엘리먼트에 즉시 바인딩
+    setTimeout(() => {
+      if (remoteVideo.value && e.streams[0]) {
+        remoteVideo.value.srcObject = e.streams[0];
+        console.log("✅ remoteVideo에 stream 바인딩 완료");
+      }
+    }, 100);
   };
 
   peer.onconnectionstatechange = () => {
     console.log("🔌 연결 상태:", peer.connectionState);
+    if (peer.connectionState === "connected") {
+      console.log("🎉 WebRTC 연결 성공!");
+    }
+  };
+  
+  peer.oniceconnectionstatechange = () => {
+    console.log("🧊 ICE 연결 상태:", peer.iceConnectionState);
   };
 };
 
