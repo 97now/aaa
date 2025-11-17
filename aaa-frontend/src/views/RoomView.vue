@@ -164,7 +164,11 @@ const rtcConfig = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun3.l.google.com:19302" },
+    { urls: "stun:stun4.l.google.com:19302" },
   ],
+  iceCandidatePoolSize: 10,
 };
 
 /* STOMP WebSocket */
@@ -243,10 +247,27 @@ const createPeer = () => {
     if (peer.connectionState === "connected") {
       console.log("🎉 WebRTC 연결 성공!");
     }
+    if (peer.connectionState === "failed") {
+      console.error("❌ WebRTC 연결 실패");
+    }
+  };
+  
+  peer.onicegatheringstatechange = () => {
+    console.log("📦 ICE 수집 상태:", peer.iceGatheringState);
   };
   
   peer.oniceconnectionstatechange = () => {
     console.log("🧊 ICE 연결 상태:", peer.iceConnectionState);
+    
+    if (peer.iceConnectionState === "failed") {
+      console.error("❌ ICE 연결 실패 - TURN 서버가 필요할 수 있습니다");
+      // ICE restart 시도
+      peer.restartIce();
+    }
+    
+    if (peer.iceConnectionState === "connected" || peer.iceConnectionState === "completed") {
+      console.log("🎉 ICE 연결 성공!");
+    }
   };
 };
 
