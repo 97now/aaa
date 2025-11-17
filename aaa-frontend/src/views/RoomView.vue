@@ -227,10 +227,13 @@ const createPeer = () => {
 
   peer.onicecandidate = (e) => {
     if (e.candidate) {
+      console.log("🧑 ICE 후보 타입:", e.candidate.type, e.candidate.candidate.substring(0, 50));
       stompClient.publish({
         destination: `/app/room/${route.params.id}/ice`,
         body: JSON.stringify({ candidate: e.candidate }),
       });
+    } else {
+      console.log("✅ ICE 후보 수집 완료");
     }
   };
 
@@ -244,7 +247,17 @@ const createPeer = () => {
     setTimeout(() => {
       if (remoteVideo.value && e.streams[0]) {
         remoteVideo.value.srcObject = e.streams[0];
-        console.log("✅ remoteVideo에 stream 바인딩 완료");
+        remoteVideo.value.play().catch(err => console.error("재생 실패:", err));
+        console.log("✅ remoteVideo에 stream 바인딩 완료", {
+          videoElement: !!remoteVideo.value,
+          stream: e.streams[0],
+          tracks: e.streams[0].getTracks().length
+        });
+      } else {
+        console.error("❌ remoteVideo 바인딩 실패:", {
+          videoElement: !!remoteVideo.value,
+          stream: !!e.streams[0]
+        });
       }
     }, 100);
   };
