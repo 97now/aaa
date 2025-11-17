@@ -12,7 +12,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")       // 웹소켓 엔드포인트
                 .setAllowedOriginPatterns("*")
-                .withSockJS();            // SockJS fallback 지원
+                .withSockJS()             // SockJS fallback 지원
+                .setStreamBytesLimit(512 * 1024)
+                .setHttpMessageCacheSize(1000)
+                .setDisconnectDelay(30 * 1000);
     }
 
     @Override

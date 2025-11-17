@@ -172,11 +172,15 @@ let stompClient = null;
 
 /* 1) STOMP 연결 */
 const connectStomp = () => {
-  const wsUrl = import.meta.env.VITE_API_BASE_URL;
-  console.log('🔌 WebSocket URL:', `${wsUrl}/ws`);
-  
+  const wsUrl = import.meta.env.VITE_API_BASE_URL || '';
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsEndpoint = wsUrl ? `${wsUrl}/ws` : `/ws`;
+
+  console.log('🔌 WebSocket URL:', wsEndpoint);
+
   stompClient = new Client({
-    webSocketFactory: () => new SockJS(`${wsUrl}/ws`),
+    brokerURL: `${protocol}//${window.location.host}/ws`,
+    webSocketFactory: () => new SockJS(wsEndpoint),
     onConnect: () => {
       connectionStatus.value = "연결됨";
       console.log('✅ WebSocket 연결 성공');
