@@ -149,6 +149,7 @@ const isPracticing = ref(false);
 
 const participants = ref([]);
 const connectionStatus = ref("연결 대기 중");
+const iceCandidateQueue = ref([]);
 
 /* Host 여부 판단 */
 const isHost = computed(() => {
@@ -168,6 +169,7 @@ const rtcConfig = {
 
 /* STOMP WebSocket */
 let stompClient = null;
+let remoteDescriptionSet = false;
 
 /* 1) STOMP 연결 (순수 WebSocket) */
 const connectStomp = () => {
@@ -188,7 +190,15 @@ const connectStomp = () => {
         if (data.type === "answer" && isHost.value) handleAnswer(data.sdp);
         if (data.type === "ice") handleIce(data.candidate);
         if (data.type === "start" && !isHost.value) handleHostStarted();
+        if (data.type === "join") updateParticipants();
       });
+
+      // 입장 알림
+      stompClient.publish({
+        destination: `/app/room/${route.params.id}/join`,
+        body: JSON.stringify({ type: "join", userId: currentUser.value.id }),
+      });
+      updateParticipants();
     },
 
     onStompError: () => (connectionStatus.value = "연결 실패"),
@@ -242,6 +252,9 @@ const handleOffer = async (sdp) => {
   await enableCamera();
 
   await peer.setRemoteDescription(new RTCSessionDescription(sdp));
+  remoteDescriptionSet = true;
+  await processIceCandidateQueue();
+
   const answer = await peer.createAnswer();
   await peer.setLocalDescription(answer);
 
@@ -253,25 +266,78 @@ const handleOffer = async (sdp) => {
 
 /* Answer 수신 (Host) */
 const handleAnswer = async (sdp) => {
+  if (!peer || peer.signalingState !== "have-local-offer") return;
   await peer.setRemoteDescription(new RTCSessionDescription(sdp));
+  remoteDescriptionSet = true;
+  await processIceCandidateQueue();
 };
 
 /* ICE 후보 수신 */
 const handleIce = async (candidate) => {
-  if (peer) await peer.addIceCandidate(new RTCIceCandidate(candidate));
+  if (!peer) return;
+  
+  if (remoteDescriptionSet) {
+    try {
+      await peer.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (e) {
+      console.error("ICE 후보 추가 실패:", e);
+    }
+  } else {
+    iceCandidateQueue.value.push(candidate);
+  }
+};
+
+/* 큐에 쌓인 ICE 후보 처리 */
+const processIceCandidateQueue = async () => {
+  while (iceCandidateQueue.value.length > 0) {
+    const candidate = iceCandidateQueue.value.shift();
+    try {
+      await peer.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (e) {
+      console.error("큐 ICE 후보 추가 실패:", e);
+    }
+  }
 };
 
 /* 카메라 활성화 */
 const enableCamera = async () => {
+  if (localStream.value) return;
+  
   const stream = await navigator.mediaDevices.getUserMedia({
     video: true,
     audio: true,
   });
   localStream.value = stream;
+  cameraOn.value = true;
 
   setTimeout(() => {
     if (localVideo.value) localVideo.value.srcObject = stream;
   }, 100);
+};
+
+/* 카메라 토글 */
+const toggleCamera = async () => {
+  if (cameraOn.value) {
+    if (localStream.value) {
+      localStream.value.getTracks().forEach(t => t.stop());
+      localStream.value = null;
+    }
+    cameraOn.value = false;
+  } else {
+    await enableCamera();
+  }
+};
+
+/* Host 시작 처리 (Guest) */
+const handleHostStarted = async () => {
+  isPracticing.value = true;
+};
+
+/* 참가자 수 업데이트 */
+const updateParticipants = () => {
+  if (roomData.value) {
+    participants.value = [roomData.value.host, roomData.value.guest].filter(Boolean);
+  }
 };
 
 /* 연습 시작 */
@@ -283,6 +349,8 @@ const startPractice = async () => {
 
   await enableCamera();
   createPeer();
+  remoteDescriptionSet = false;
+  iceCandidateQueue.value = [];
   await sendOffer();
   isPracticing.value = true;
 
@@ -322,6 +390,7 @@ onMounted(async () => {
   );
   roomData.value = res.data;
   scriptText.value = res.data.script?.content;
+  updateParticipants();
 
   connectStomp();
 });
