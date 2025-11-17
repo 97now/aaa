@@ -224,15 +224,14 @@ const createPeer = () => {
   };
 
   peer.ontrack = (e) => {
+    console.log("📹 상대방 트랙 수신:", e.track.kind);
     remoteStream.value = e.streams[0];
     if (remoteVideo.value) remoteVideo.value.srcObject = e.streams[0];
   };
 
-  if (localStream.value) {
-    localStream.value.getTracks().forEach((t) => {
-      peer.addTrack(t, localStream.value);
-    });
-  }
+  peer.onconnectionstatechange = () => {
+    console.log("🔌 연결 상태:", peer.connectionState);
+  };
 };
 
 /* Offer 생성 (Host) */
@@ -248,8 +247,21 @@ const sendOffer = async () => {
 
 /* Offer 수신 → Answer 생성 (Guest) */
 const handleOffer = async (sdp) => {
-  if (!peer) createPeer();
+  console.log("🎯 Guest: Offer 받음");
+  
+  // 카메라 먼저 켜기
   await enableCamera();
+  
+  // PeerConnection 생성 (이제 localStream이 있음)
+  if (!peer) createPeer();
+  
+  // 트랙이 제대로 추가되었는지 확인
+  if (localStream.value && peer) {
+    localStream.value.getTracks().forEach((t) => {
+      peer.addTrack(t, localStream.value);
+      console.log("✅ Guest 트랙 추가:", t.kind);
+    });
+  }
 
   await peer.setRemoteDescription(new RTCSessionDescription(sdp));
   remoteDescriptionSet = true;
@@ -257,6 +269,7 @@ const handleOffer = async (sdp) => {
 
   const answer = await peer.createAnswer();
   await peer.setLocalDescription(answer);
+  console.log("📤 Guest: Answer 전송");
 
   stompClient.publish({
     destination: `/app/room/${route.params.id}/answer`,
@@ -342,6 +355,8 @@ const updateParticipants = () => {
 
 /* 연습 시작 */
 const startPractice = async () => {
+  console.log("🎬 Host: 연습 시작");
+  
   await axios.put(
     `${import.meta.env.VITE_API_BASE_URL}/api/rooms/${route.params.id}/status`,
     { status: "active" }
@@ -349,9 +364,19 @@ const startPractice = async () => {
 
   await enableCamera();
   createPeer();
+  
+  // 트랙 추가
+  if (localStream.value) {
+    localStream.value.getTracks().forEach((t) => {
+      peer.addTrack(t, localStream.value);
+      console.log("✅ Host 트랙 추가:", t.kind);
+    });
+  }
+  
   remoteDescriptionSet = false;
   iceCandidateQueue.value = [];
   await sendOffer();
+  console.log("📤 Host: Offer 전송");
   isPracticing.value = true;
 
   stompClient.publish({
