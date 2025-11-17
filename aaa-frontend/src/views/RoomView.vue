@@ -165,29 +165,15 @@ const rtcConfig = {
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     {
-      urls: "turn:openrelay.metered.ca:80",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    {
-      urls: "turn:openrelay.metered.ca:443",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    {
-      urls: "turn:openrelay.metered.ca:443?transport=tcp",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    // 추가 TURN 서버
-    {
-      urls: "turn:numb.viagenie.ca",
-      username: "webrtc@live.com",
-      credential: "muazkh"
+      urls: [
+        "turn:k13a403.p.ssafy.io:3478",
+        "turn:k13a403.p.ssafy.io:3478?transport=tcp"
+      ],
+      username: "aaa",
+      credential: "aaa2024!@#"
     }
   ],
   iceCandidatePoolSize: 10,
-  iceTransportPolicy: "all",
   bundlePolicy: "max-bundle",
   rtcpMuxPolicy: "require"
 };
@@ -241,7 +227,10 @@ const createPeer = () => {
 
   peer.onicecandidate = (e) => {
     if (e.candidate) {
-      console.log("🧑 ICE 후보 타입:", e.candidate.type, e.candidate.candidate.substring(0, 50));
+      const cand = e.candidate.candidate;
+      const isLocal = cand.includes('192.168') || cand.includes('10.') || cand.includes('172.');
+      console.log("🧑 ICE 후보:", e.candidate.type, isLocal ? '🏠 로컬' : '🌍 공인', cand.substring(0, 60));
+      
       stompClient.publish({
         destination: `/app/room/${route.params.id}/ice`,
         body: JSON.stringify({ candidate: e.candidate }),
