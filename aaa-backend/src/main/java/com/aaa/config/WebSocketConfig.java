@@ -10,14 +10,13 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws")       // 웹소켓 엔드포인트
-                .setAllowedOriginPatterns("*")
-                .withSockJS();            // SockJS fallback 지원
+        registry.addEndpoint("/ws")
+                .setAllowedOriginPatterns("*");   // ← withSockJS() 삭제
     }
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.enableSimpleBroker("/topic"); // 구독 prefix
-        registry.setApplicationDestinationPrefixes("/app"); // 발행 prefix
+        registry.enableSimpleBroker("/topic");
+        registry.setApplicationDestinationPrefixes("/app");
     }
 }
