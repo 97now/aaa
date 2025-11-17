@@ -165,17 +165,31 @@ const rtcConfig = {
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     {
-      urls: [
-        "turn:openrelay.metered.ca:80",
-        "turn:openrelay.metered.ca:443",
-        "turn:openrelay.metered.ca:443?transport=tcp"
-      ],
+      urls: "turn:openrelay.metered.ca:80",
       username: "openrelayproject",
       credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443?transport=tcp",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    // 추가 TURN 서버
+    {
+      urls: "turn:numb.viagenie.ca",
+      username: "webrtc@live.com",
+      credential: "muazkh"
     }
   ],
   iceCandidatePoolSize: 10,
-  iceTransportPolicy: "all"
+  iceTransportPolicy: "all",
+  bundlePolicy: "max-bundle",
+  rtcpMuxPolicy: "require"
 };
 
 /* STOMP WebSocket */
@@ -274,15 +288,43 @@ const createPeer = () => {
   
   peer.onicegatheringstatechange = () => {
     console.log("📦 ICE 수집 상태:", peer.iceGatheringState);
+    if (peer.iceGatheringState === "complete") {
+      console.log("✅ ICE 후보 수집 완료");
+    }
+  };
+  
+  // ICE checking 타임아웃 (30초)
+  const iceTimeout = setTimeout(() => {
+    if (peer && peer.iceConnectionState === "checking") {
+      console.error("⏰ ICE 연결 타임아웃 - 재시도");
+      peer.restartIce();
+    }
+  }, 30000);
+  
+  // 연결 성공 시 타임아웃 취소
+  const originalOnIceChange = peer.oniceconnectionstatechange;
+  peer.oniceconnectionstatechange = (e) => {
+    if (originalOnIceChange) originalOnIceChange(e);
+    if (peer.iceConnectionState === "connected" || peer.iceConnectionState === "completed") {
+      clearTimeout(iceTimeout);
+    }
   };
   
   peer.oniceconnectionstatechange = () => {
     console.log("🧊 ICE 연결 상태:", peer.iceConnectionState);
     
     if (peer.iceConnectionState === "failed") {
-      console.error("❌ ICE 연결 실패 - TURN 서버가 필요할 수 있습니다");
-      // ICE restart 시도
+      console.error("❌ ICE 연결 실패 - ICE restart 시도");
       peer.restartIce();
+    }
+    
+    if (peer.iceConnectionState === "disconnected") {
+      console.warn("⚠️ ICE 연결 끊김 - 5초 후 재시도");
+      setTimeout(() => {
+        if (peer && peer.iceConnectionState === "disconnected") {
+          peer.restartIce();
+        }
+      }, 5000);
     }
     
     if (peer.iceConnectionState === "connected" || peer.iceConnectionState === "completed") {
