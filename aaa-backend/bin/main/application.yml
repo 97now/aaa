@@ -10,9 +10,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
-  sql:
-    init:
-      mode: always
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    open-in-view: false
 
 server:
   port: 8080
